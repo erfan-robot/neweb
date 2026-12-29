@@ -5,17 +5,22 @@ visual editor prototype. The original source has been recovered from an older
 project. This is a **recovery baseline**, not a supported production release or
 a completed open-source distribution.
 
-## What appears to be the original idea
+## Product vision (owner clarified)
 
-Compose a TypeScript application from JSON scenes and reusable entities,
-components, scoped inputs, resources, events, signals and RPC methods. The core
-runtime manages component construction and lifecycle; the Deno host and web
-editor use the same scene vocabulary. The editor experiments include a SolidJS
-UI, Monaco, component inspection, schema generation and tool definitions.
+Give developers a way to build their own tools around editable **resources**,
+inspired by Godot. A resource has a defined schema and stable identity.
+Applications and tools can consume or inject the resource, and Neweb should
+manage its distribution and updates. The original implementation uses
+JSON scenes, reusable entities, components, scoped inputs, resources, events,
+signals and RPC methods; the Deno host and SolidJS editor are two consumers of
+that model.
 
-The first milestone is a small working runtime and testable scene lifecycle,
-not a new IDE or a redesign of every package. The intended product and license
-remain owner decisions.
+The language-neutral goal is a versioned data/communication contract, not a
+claim that other language runtimes already work. Start with one reproducible
+local resource lifecycle in Deno/TypeScript; only then expand the editor or
+evaluate another language adapter. This is not a new programming language or
+a demand to replace existing tools. Release license and third-party
+provenance remain open decisions.
 
 | Area | Source |
 |---|---|

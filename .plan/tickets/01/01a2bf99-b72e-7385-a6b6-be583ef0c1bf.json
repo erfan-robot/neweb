@@ -4,7 +4,7 @@
   "number": 7,
   "title": "Define the smallest useful public product and license",
   "kind": "task",
-  "description": "Owner review of whether this is primarily a scene-driven app framework, component/RPC runtime, editor, or combination; audit third-party UI and generated bundle provenance; choose license only with owner approval.",
+  "description": "Owner confirmed the intended audience is developers building their own tools, centered on editable schema-defined resources, distribution and injection. Review practical example and target adapter boundary with owner, audit third-party UI and generated bundle provenance; choose license only with owner approval.",
   "status": "in_planning",
   "priority": "normal",
   "labels": [],
@@ -30,6 +30,6 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:20:51.886Z",
-  "updatedAt": "2026-12-29T02:22:17.529Z",
+  "updatedAt": "2026-12-29T02:26:34.125Z",
   "why": "A public repository is not automatically an open-source release."
 }

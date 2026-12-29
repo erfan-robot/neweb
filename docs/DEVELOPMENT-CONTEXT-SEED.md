@@ -47,3 +47,16 @@ No runtime implementation was silently rewritten.
    third-party provenance before naming an open-source release.
 
 No auto-deployment of application code or schedule is implied by this seed.
+
+
+## Owner clarification, 29 Dec 2026
+
+The original goal is to enable developers to make their own tools across
+languages as far as practical. Similar to Godot resources, data is editable,
+has a fixed schema, and can be injected into application code. The framework
+owns resource distribution and update propagation. The editor is a consumer
+of this resource framework, not the primary product. This makes resource
+identity, schema validation, update ordering, isolation and protocol design
+central to the recovery plan (NEWEB-9). Language neutrality is an intention,
+not yet a verified feature. Preserve the existing Deno/TypeScript implementation
+and test its actual limits instead of assuming they require a rewrite.

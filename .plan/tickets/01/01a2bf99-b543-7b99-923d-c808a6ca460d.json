@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "id": "01a2bf99-b543-7b99-923d-c808a6ca460d",
   "number": 1,
-  "title": "Recover a small, reliable Neweb component runtime",
+  "title": "Recover a schema-driven resource and tool framework",
   "kind": "feature",
-  "description": "Reconstruct an executable framework baseline from the owner's archive. Treat the runtime and scene format as the core hypothesis; editor and deployment are separate gates.",
+  "description": "Owner intent: Godot-inspired editable resources with fixed schemas. Developers can build their own tools, inject typed resources in program code, and let the framework manage distribution and updates. Prefer language-neutral data and a versioned protocol, with TypeScript/Deno as the initial implementation. Recover the minimal runtime first; prove resource behavior before expanding the editor or additional language adapters.",
   "status": "todo",
   "priority": "high",
   "labels": [],
   "properties": {},
   "parentId": null,
-  "why": "Make the useful original idea understandable and verifiable before expanding it.",
+  "why": "A shared resource contract and automatic update lifecycle can reduce custom tooling integration for developers.",
   "acceptance": [
     {
       "text": "Original source preserved and archived differences documented",
@@ -31,5 +31,5 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:20:51.394Z",
-  "updatedAt": "2026-12-29T02:22:34.808Z"
+  "updatedAt": "2026-12-29T02:26:33.955Z"
 }
