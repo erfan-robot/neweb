@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "name": "Neweb \u2014 legacy TypeScript architecture",
+  "name": "Neweb — legacy TypeScript architecture",
   "roots": [
     {
       "path": "packages/engine/packages",
@@ -45,6 +45,21 @@
       "path": "playground",
       "mode": "module",
       "module": "playground"
+    },
+    {
+      "path": "packages/editor/local-preview.ts",
+      "mode": "file",
+      "module": "editor-entry"
+    },
+    {
+      "path": "packages/editor/packages/web/preview-dev.ts",
+      "mode": "file",
+      "module": "editor-build"
+    },
+    {
+      "path": "packages/editor/packages/web/vite.config.preview.ts",
+      "mode": "file",
+      "module": "editor-build"
     }
   ],
   "descriptions": {

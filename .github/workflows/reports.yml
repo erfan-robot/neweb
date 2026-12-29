@@ -46,14 +46,14 @@ jobs:
         with:
           name: neweb-read-only-reports
           path: dist/site
-      - if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+      - if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && github.event.repository.has_pages == true) || (github.event_name == 'workflow_dispatch' && inputs.publish))
         uses: actions/configure-pages@v5
-      - if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+      - if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && github.event.repository.has_pages == true) || (github.event_name == 'workflow_dispatch' && inputs.publish))
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist/site
   deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && github.event.repository.has_pages == true) || (github.event_name == 'workflow_dispatch' && inputs.publish))
     needs: build
     runs-on: ubuntu-latest
     permissions:

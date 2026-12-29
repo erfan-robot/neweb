@@ -1,100 +1,73 @@
 # Neweb
 
-Neweb is an experimental, scene-driven TypeScript application framework and
-visual editor prototype. The original source has been recovered from an older
-project. This is a **recovery baseline**, not a supported production release or
-a completed open-source distribution. The project is deliberately preserved as
-a public recovery base, with no active development schedule at this time. The
-roadmap captures optional next steps if a real use case emerges. Do not infer
-that the large original editor/exporter vision is a committed implementation.
+**A Deno-first, schema-driven application framework inspired by Godot.**
 
-## Product vision (owner clarified)
+Neweb explores how developers can assemble their own applications and tools
+from typed resources, reusable components and JSON scenes. The same resource
+model can be consumed by TypeScript code, edited visually and used as input
+for code generators.
 
-Give developers a way to build their own tools around editable **resources**,
-inspired by Godot. A resource has a defined schema and stable identity.
-Resources may contain structured data **or source code**. Metadata identifies
-which registered editor or code generator should handle a resource. The goal
-is to assemble an application itself out of these resources; the generator
-produces target artifacts rather than making users manually duplicate source.
-Applications and tools can consume or inject the resource, and Neweb should
-manage its distribution and updates. The original implementation uses
-JSON scenes, reusable entities, components, scoped inputs, resources, events,
-signals and RPC methods; the Deno host and SolidJS editor are two consumers of
-that model.
+[Quick start](#quick-start) · [Architecture](#architecture) ·
+[Development tools](#development-tools) · [MIT License](LICENSE)
 
-The owner describes the desired experience as ComfyUI-like extensibility with
-stronger TypeScript types, not restricted to AI workflows. An explicit
-Godot-inspired exporter should separate the editable resource/scene project
-from the final independently runnable artifact. The exporter is a separate
-headless-capable tool with a versioned project input and artifact output
-contract, not a required editor or core-runtime dependency. Applications consist of a
-server and client by design. Deno drives the runtime and build, including a
-standalone host executable as an export target (Windows .exe to be verified
-separately). Begin with one local Deno host and generated web client before
-generalizing.
+![The original Neweb editor running locally: Content Browser, Monaco code editor, Terminal, Detail panel and a connected Deno backend](docs/images/editor.png)
 
-The language-neutral goal is a versioned data/communication contract, not a
-claim that other language runtimes already work. Start with one reproducible
-local resource lifecycle and one deterministic code generator in Deno/TypeScript;
-loading a code-bearing resource must not execute it implicitly. Only then expand the editor or
-evaluate another language adapter. This is not a new programming language or
-a demand to replace existing tools. Neweb's original project code is MIT-licensed; third-party
-provenance still requires review.
+*The restored original editor, running with a local Deno server and SolidJS
+client. This is a working preview, not a mockup.*
 
-| Area | Source |
-|---|---|
-| Scene runtime / factories / loaders | [core](packages/engine/packages/core/) |
-| Definitions and public API | [def](packages/engine/packages/def/), [api](packages/engine/packages/api/) |
-| Example scene | [playground](playground/) |
-| Deno editor services | [editor-deno](packages/editor/packages/deno/) |
-| Web editor | [editor-web](packages/editor/packages/web/) |
-| Earlier UI experiments | [web old](packages/editor/packages/web%20old/) |
+## Why Neweb?
 
-## Development tools
+The goal is to make domain-specific tools, editors and applications easier to
+build without tying their data to one particular UI. Inspired by Godot's
+scene and resource model, Neweb separates application composition from
+implementation:
 
-Requires Git and Deno 2. Use the separate maintenance config so the legacy
-workspace does not automatically resolve its historical frontend packages:
+- **Resources:** schema-driven data or source code, with stable identity and
+  metadata describing which editor or code generator handles them.
+- **Scenes:** JSON compositions of entities, components and scoped inputs,
+  allowing components to be reused in different applications.
+- **TypeScript components:** typed access to inputs, injected services,
+  resource data, lifecycle hooks, events and RPC.
+- **Client and server:** a Deno runtime and a visual SolidJS editor built
+  around the same application model.
+
+The longer-term idea is to export applications into independent executables
+and generated clients, while retaining a language-neutral resource and
+communication format. The exporter is intended to be separate from the
+runtime and editor. Those are design goals, not complete features.
+
+See the [original vision and design boundaries](docs/VISION.md) for details.
+
+## Project status
+
+Neweb is an experimental, restored project released as a reusable starting
+point. The core scene runtime and the original local editor have been verified
+to start, connect and display the editor panels. The core playground needs
+**zero third-party runtime dependencies**. The optional editor uses a separately
+locked toolchain. The full editor, schema generator, exporter and cross-language
+support are not production-ready or fully validated.
+
+There is no active development schedule; contributions and forks are welcome.
+
+## Quick start
+
+Requires Git and Deno 2; the optional web-editor installation also needs npm.
+Use the isolated maintenance configuration, not the historical root workspace.
 
 ```sh
 git clone --recurse-submodules https://github.com/erfan-robot/neweb.git
 cd neweb
-deno task --config tools/maintenance.json --cwd . plan next
-deno task --config tools/maintenance.json --cwd . plan validate
-deno task --config tools/maintenance.json --cwd . test:seed
-deno task --config tools/maintenance.json --cwd . plan:roadmap
-deno task --config tools/maintenance.json --cwd . architecture:setup
-deno task --config tools/maintenance.json --cwd . architecture:generate
-deno task --config tools/maintenance.json --cwd . architecture:quality
-```
-
-Local generated views: `dist/plantool-pages/index.html` (roadmap),
-`dist/architecture/architecture.html` (interactive graph),
-`dist/architecture/architecture.svg` and `dist/quality/quality.html` (advisory).
-[GitHub Actions](https://github.com/erfan-robot/neweb/actions) builds the
-downloadable read-only reports. GitHub Pages is optional; the reporting
-workflow can publish only the reports once Pages has been enabled and the
-manual publish workflow is run. It does not publish or start the application.
-
-The graph describes committed TypeScript/JavaScript, not a complete runtime
-call graph. The original external import map and workspace aliases are
-currently outside the generator's static resolution capability. The preserved
-legacy folder with a space in its name is excluded from graph scope because
-the pinned generator rejects that path; no legacy source was removed. Its findings
-are advisory, not proof of failure or correctness.
-
-## Quick start (local recovery preview)
-
-The sample scene uses only Deno and local TypeScript, with zero third-party
-runtime dependencies. Start and stop it explicitly:
-
-```sh
 deno task --config tools/maintenance.json --cwd . playground
 deno task --config tools/maintenance.json --cwd . test:runtime
 ```
 
-To explore the original editor, start the actual local client and server in
-two terminals. The optional editor build requires npm for the isolated,
-integrity-locked frontend installation; Deno runs the backend and Vite.
+The example loads a JSON scene with two entities, injects a logger and reads
+scoped input values into the components. It starts and shuts down without
+external packages.
+
+### Open the original editor
+
+Start the local server and client in separate terminals:
 
 ```sh
 # Terminal 1, repo root
@@ -106,29 +79,94 @@ npm ci --ignore-scripts
 npm run preview:dev
 ```
 
-Open **http://127.0.0.1:5173/**. The original Content Browser, Monaco editor,
-Terminal and Detail panels connect to the local Neweb backend. Ctrl+C stops
-each command. The dev toolchain uses locally installed third-party UI and
-compiler packages; it requires read/environment/native-library access and
-permission to execute the installed esbuild binary. The backend has no
-external packages, network access only to the loopback listeners and no
-subprocess or write permissions. The preview intentionally excludes the old
-schema generator that launches a broad-permission subprocess. Do not expose
-this preview on a public server: authentication, RPC validation, editor
-resource editing, exporting, full typechecking and lifecycle cleanup of
-legacy UI signals are not release-certified.
+Open **http://127.0.0.1:5173/**. The editor connects to the server on
+loopback ports 8000 and 8001. Stop either process with Ctrl+C.
 
-The isolated web installation drops unused legacy dependencies and uses
-Vite 7.3.8 plus a pinned parse5 8.1.1 security override (the Solid JSX
-compiler still has an older dependency range). The full npm audit of the
-new editor lock reported **0 known vulnerabilities** on 2026-12-29.
-This is not a guarantee of application security. The historical root Deno
-workspace and unused sources remain preserved, but are not installed or
-executed by the recovery preview. Do not use the historical broad-permission
-root tasks by default.
+> **Local development only.** The preview does not run the old broad-permission
+> schema-generator subprocess. Do not expose it on a public server. The
+> optional Vite build toolchain needs local filesystem, environment and native
+> library access and permission to execute its installed esbuild binary; the
+> backend runs without write or subprocess permissions.
 
-See [development seed](docs/DEVELOPMENT-CONTEXT-SEED.md) for what was preserved,
-the measured starting point and the recovery plan.
+## Architecture
+
+```text
+JSON scene + typed resources
+             |
+       Neweb runtime (Deno)
+       /                  \
+component lifecycle    local HTTP / WS
+and scoped services           |
+                        SolidJS editor
+```
+
+| Area | Source |
+|---|---|
+| Scene runtime, factories and loaders | [Core](packages/engine/packages/core/) |
+| Definitions and typed component API | [Definitions](packages/engine/packages/def/), [API](packages/engine/packages/api/) |
+| Runnable example | [Playground](playground/) |
+| Deno editor services | [Editor backend](packages/editor/packages/deno/) |
+| Original editor UI | [Web client](packages/editor/packages/web/) |
+| Historical UI experiments | [Earlier web editor](packages/editor/packages/web%20old/) |
+
+The [example component](playground/hello.component.ts) and its
+[scene definition](playground/playground.scene.json) are a useful entry point
+for understanding how composition and scoped inputs work.
+
+## Development tools
+
+Neweb includes the same Git-native planning and architecture tooling used
+across the other projects. Neither is required by the application runtime.
+
+| Tool | Purpose | Where to find it |
+|---|---|---|
+| [Plantool](https://github.com/erfan-robot/plantool) | Tickets, milestones, acceptance and dependencies | [Neweb plan](.plan/), [configuration](.plan/config.json) |
+| [Der Architektur-Generator](https://github.com/erfan-robot/der_architektur_generator) | Generated architecture graph, context and code-quality findings | [Neweb architecture configuration](architecture.config.json) |
+| [GitHub Actions](https://github.com/erfan-robot/neweb/actions) | Repeatable tests and read-only reports | [Report workflow and artifacts](https://github.com/erfan-robot/neweb/actions/workflows/reports.yml), [Editor smoke tests](https://github.com/erfan-robot/neweb/actions/workflows/preview.yml) |
+
+### Reports
+
+The report workflow builds a downloadable `neweb-read-only-reports` artifact
+from the actual Git revision. Once GitHub Pages is enabled with **GitHub Actions**
+as its source, the same read-only reports will be available online:
+
+- [Roadmap](https://erfan-robot.github.io/neweb/)
+- [Architecture graph](https://erfan-robot.github.io/neweb/architecture/architecture.html)
+- [Code quality](https://erfan-robot.github.io/neweb/quality/quality.html)
+
+Pages is for reports only, not the Neweb application or RPC server.
+All three reports can also be generated locally:
+
+```sh
+deno task --config tools/maintenance.json --cwd . plan next
+deno task --config tools/maintenance.json --cwd . plan validate
+deno task --config tools/maintenance.json --cwd . plan:roadmap
+deno task --config tools/maintenance.json --cwd . architecture:setup
+deno task --config tools/maintenance.json --cwd . architecture:generate
+deno task --config tools/maintenance.json --cwd . architecture:quality
+```
+
+Open `dist/plantool-pages/index.html`, `dist/architecture/architecture.html`
+or `dist/quality/quality.html` locally. The architecture graph is static
+analysis, not a complete runtime call graph; unsupported legacy aliases and
+paths are marked or excluded rather than guessed. Code-quality findings are
+advisory. The full historical source is preserved.
+
+## Tests and dependency notes
+
+```sh
+deno task --config tools/maintenance.json --cwd . test:seed
+deno task --config tools/maintenance.json --cwd . test:runtime
+```
+
+CI also installs the isolated web lock without lifecycle scripts and runs the
+real editor in Chromium. The updated editor package graph reported **zero
+known vulnerabilities** in npm audit on 2026-12-29. This is not a security
+guarantee; the legacy root workspace and archived sources are not installed
+or executed by the preview.
+
+See the [recovery seed](docs/DEVELOPMENT-CONTEXT-SEED.md) for historical findings
+and the starting point.
 
 ## License
 
