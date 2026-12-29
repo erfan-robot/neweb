@@ -102,3 +102,19 @@ Keep a stable project-snapshot input/artifact output contract; the editor may
 invoke it and the export may run headlessly, while the actual runtime has no
 dependency on the exporter. Decide package/repository boundaries based on
 the recovered architecture instead of creating a second repository now.
+
+
+## Preserved, not an active product (owner decision)
+
+The owner primarily wants the existing work preserved online, with the
+option for someone to build on it or for future projects to reuse it. The
+core value hypothesis is schema-driven resources and strongly typed code
+that consumes them, preferably TypeScript-first and Deno-driven. The owner
+left the future direction open and is appropriately uncertain whether the
+full editor/exporter framework is valuable in an AI-assisted development
+workflow. Preserve the plan as optional recovery milestones; do not run
+a recurring development worker or modernize the whole project on speculation.
+If a real use case emerges, first compare the smallest resource lifecycle
+with ordinary TypeScript and schema validation; measure developer/agent
+effort, correctness and maintenance cost. Expand only if evidence warrants.
+This is a public source archive, not a license grant or a production service.

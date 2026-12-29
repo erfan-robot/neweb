@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bfb5-3518-7089-a6b1-106a0e50966c",
+  "ticketId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "body": "Owner clarified the main intent was schema-driven resources and strongly typed TypeScript consumers. The archive is now deliberately preserved as a public recovery base, not an active product development commitment. No scheduled worker or speculative editor/exporter development. Reopen only for a concrete use case; first compare a minimal resource kernel against ordinary TypeScript/schema tooling, and assess maintenance overhead and actual value. License and third-party provenance remain unresolved.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T02:50:53.592Z"
+}

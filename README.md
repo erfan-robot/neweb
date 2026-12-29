@@ -3,7 +3,10 @@
 Neweb is an experimental, scene-driven TypeScript application framework and
 visual editor prototype. The original source has been recovered from an older
 project. This is a **recovery baseline**, not a supported production release or
-a completed open-source distribution.
+a completed open-source distribution. The project is deliberately preserved as
+a public recovery base, with no active development schedule at this time. The
+roadmap captures optional next steps if a real use case emerges. Do not infer
+that the large original editor/exporter vision is a committed implementation.
 
 ## Product vision (owner clarified)
 
