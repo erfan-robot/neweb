@@ -2,7 +2,7 @@ export type * from "./thread/index.ts";
 export type * from "./thread/event.type.ts";
 export type * from "./utils/index.ts";
 export type * from "./../def/index.d.ts";
-export type * from "./../api/index.d.ts";
+export type * from "./../api/api.d.ts";
 export type * from "./primitives/index.ts";
 export type * from "./loader/index.ts";
 export type * from "./context/index.ts";

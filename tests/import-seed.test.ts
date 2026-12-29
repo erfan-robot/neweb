@@ -26,3 +26,13 @@ Deno.test("architecture presentation uses explicit scoped paths and isolated mai
   const maintenance = await json("tools/maintenance.json");
   check(maintenance.nodeModulesDir === "none" && !maintenance.workspace, "maintenance must not install legacy workspace");
 });
+Deno.test("core API type re-exports resolve to the declaration barrel", async () => {
+  const core = "packages/engine/packages/core/";
+  const declaration = "./../api/api.d.ts";
+  for (const name of ["index.ts", "index.d.ts"]) {
+    const source = await Deno.readTextFile(core + name);
+    const apiExports = [...source.matchAll(/^export type \* from "([^"]+\/api\/[^"]+)";$/gm)];
+    check(apiExports.length === 1 && apiExports[0][1] === declaration, name + " must re-export the API declaration barrel");
+    check((await Deno.stat(core + declaration)).isFile, name + " API declaration target missing");
+  }
+});
