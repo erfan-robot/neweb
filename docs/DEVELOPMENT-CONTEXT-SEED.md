@@ -76,3 +76,13 @@ The culminating owner use case is to build an application itself from the
 code-bearing and schema-validated data resources. NEWEB-8 requires one tiny
 end-to-end application assembled from both via a registered generator and
 checked independently. This is the intended product, not verified support.
+
+
+The owner added two product analogies: enable applications like ComfyUI
+through a stronger typed TypeScript composition model, and export the final
+product from the authoring project as in Godot. This identifies a distinct
+authoring/export/runtime boundary. NEWEB-11 requires a tiny typed composition,
+deterministic export, and independent execution without the editor. A single
+target is sufficient initially; neither a universal node IDE nor general
+cross-language code generation is presumed. The original implementation
+remains the starting point, not proof this export flow already exists.

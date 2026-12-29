@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bfa3-5fad-762a-9043-257eed0b1aa5",
+  "number": 11,
+  "title": "Prove typed application composition and a standalone exporter",
+  "kind": "task",
+  "description": "Owner analogy: developers should be able to create applications like ComfyUI in a strongly typed TypeScript environment, with schema-defined data/code resources and extensible tools. Like Godot, keep the editable authoring project separate from a standalone generated end product. Start with one target format and a small typed composition instead of a universal visual editor or a new language.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "A useful generated application should not require the authoring editor or manual duplication of code resources.",
+  "acceptance": [
+    {
+      "text": "A small graph or scene composes typed reusable resources and reports incompatible connections before export",
+      "met": false
+    },
+    {
+      "text": "An explicit exporter produces a reproducible runnable artifact from a versioned resource snapshot",
+      "met": false
+    },
+    {
+      "text": "Generated application is verified independently without the authoring editor, with only documented runtime dependencies",
+      "met": false
+    },
+    {
+      "text": "Unsupported export targets or generator metadata fail explicitly",
+      "met": false
+    },
+    {
+      "text": "No claim of arbitrary language or application support until further adapters are proven",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T02:31:24.845Z",
+  "updatedAt": "2026-12-29T02:31:24.845Z"
+}

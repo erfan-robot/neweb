@@ -19,6 +19,12 @@ JSON scenes, reusable entities, components, scoped inputs, resources, events,
 signals and RPC methods; the Deno host and SolidJS editor are two consumers of
 that model.
 
+The owner describes the desired experience as ComfyUI-like extensibility with
+stronger TypeScript types, not restricted to AI workflows. An explicit
+Godot-inspired exporter should separate the editable resource/scene project
+from the final independently runnable artifact. Begin with one export target
+and a small typed composition before generalizing.
+
 The language-neutral goal is a versioned data/communication contract, not a
 claim that other language runtimes already work. Start with one reproducible
 local resource lifecycle and one deterministic code generator in Deno/TypeScript;
