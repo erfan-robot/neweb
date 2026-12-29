@@ -10,6 +10,8 @@ for code generators.
 [Quick start](#quick-start) · [Architecture](#architecture) ·
 [Development tools](#development-tools) · [MIT License](LICENSE)
 
+[Roadmap](https://erfan-robot.github.io/neweb/) · [Architecture graph](https://erfan-robot.github.io/neweb/architecture/architecture.html) · [Code quality](https://erfan-robot.github.io/neweb/quality/quality.html)
+
 ![The original Neweb editor running locally: Content Browser, Monaco code editor, Terminal, Detail panel and a connected Deno backend](docs/images/editor.png)
 
 *The restored original editor, running with a local Deno server and SolidJS
@@ -127,14 +129,15 @@ across the other projects. Neither is required by the application runtime.
 ### Reports
 
 The report workflow builds a downloadable `neweb-read-only-reports` artifact
-from the actual Git revision. Once GitHub Pages is enabled with **GitHub Actions**
-as its source, the same read-only reports will be available online:
+from the actual Git revision. The same read-only reports are published online on
+GitHub Pages:
 
 - [Roadmap](https://erfan-robot.github.io/neweb/)
 - [Architecture graph](https://erfan-robot.github.io/neweb/architecture/architecture.html)
 - [Code quality](https://erfan-robot.github.io/neweb/quality/quality.html)
 
-Pages is for reports only, not the Neweb application or RPC server.
+Pages is for reports only, not the Neweb application or RPC server. On a fork,
+enable GitHub Pages with **GitHub Actions** as its source to publish these reports.
 All three reports can also be generated locally:
 
 ```sh
