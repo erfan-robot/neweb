@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bfa0-b1a5-7997-b6b9-f1869945bfb1",
+  "number": 10,
+  "title": "Prove code-bearing resources and metadata-driven generator selection",
+  "kind": "task",
+  "description": "Owner clarification: resources may hold source code, not just ordinary data. Explicit metadata indicates the appropriate code generator/editor tool. Recover and test the existing script-language variants and tool registry. Start with one code resource, one deterministic generator and an alternate language descriptor; no execution of code merely by loading or editing a resource.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "Developer-built tools can generate and edit code through the same resource system without making the framework itself tied to one language.",
+  "acceptance": [
+    {
+      "text": "Code-bearing resource is stored, validated, versioned, and distributed like other resources",
+      "met": false
+    },
+    {
+      "text": "Explicit metadata identifies a compatible registered generator/editor without guessing",
+      "met": false
+    },
+    {
+      "text": "A small deterministic generator emits expected code from a typed input and is independently tested",
+      "met": false
+    },
+    {
+      "text": "Unknown or unsupported metadata yields an explicit diagnostic",
+      "met": false
+    },
+    {
+      "text": "Editing/loading a code resource does not execute it, generator execution is explicit and bounded",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T02:28:29.221Z",
+  "updatedAt": "2026-12-29T02:28:29.221Z"
+}

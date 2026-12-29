@@ -60,3 +60,19 @@ identity, schema validation, update ordering, isolation and protocol design
 central to the recovery plan (NEWEB-9). Language neutrality is an intention,
 not yet a verified feature. Preserve the existing Deno/TypeScript implementation
 and test its actual limits instead of assuming they require a rewrite.
+
+
+The owner further clarified that resources can contain source code. The
+metadata identifies the relevant code generator/editor. This matches observed
+archive evidence: `ResourceData` supports string content, the HTML example
+contains markup, and editor tool metadata includes language-aware script
+variants. The exact generator selection and execution semantics are not yet
+verified. NEWEB-10 captures this crucial requirement: recover the mechanism,
+prove one small deterministic generator, and document unsupported metadata;
+keep code-as-data separate from explicit execution. Avoid inventing a language
+or requiring a particular editor to use the resource protocol.
+
+The culminating owner use case is to build an application itself from the
+code-bearing and schema-validated data resources. NEWEB-8 requires one tiny
+end-to-end application assembled from both via a registered generator and
+checked independently. This is the intended product, not verified support.

@@ -9,6 +9,10 @@ a completed open-source distribution.
 
 Give developers a way to build their own tools around editable **resources**,
 inspired by Godot. A resource has a defined schema and stable identity.
+Resources may contain structured data **or source code**. Metadata identifies
+which registered editor or code generator should handle a resource. The goal
+is to assemble an application itself out of these resources; the generator
+produces target artifacts rather than making users manually duplicate source.
 Applications and tools can consume or inject the resource, and Neweb should
 manage its distribution and updates. The original implementation uses
 JSON scenes, reusable entities, components, scoped inputs, resources, events,
@@ -17,7 +21,8 @@ that model.
 
 The language-neutral goal is a versioned data/communication contract, not a
 claim that other language runtimes already work. Start with one reproducible
-local resource lifecycle in Deno/TypeScript; only then expand the editor or
+local resource lifecycle and one deterministic code generator in Deno/TypeScript;
+loading a code-bearing resource must not execute it implicitly. Only then expand the editor or
 evaluate another language adapter. This is not a new programming language or
 a demand to replace existing tools. Release license and third-party
 provenance remain open decisions.

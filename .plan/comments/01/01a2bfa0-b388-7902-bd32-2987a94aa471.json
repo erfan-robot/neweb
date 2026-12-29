@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bfa0-b388-7902-bd32-2987a94aa471",
+  "ticketId": "01a2bf99-b58b-7ac9-9e72-68d7cded8ec3",
+  "body": "Exact public import and corrected graph scope verified. Seed checks pass; reports artifact generated on GitHub Actions, scope excludes archived path with space and external import-map resolution is incomplete. Legacy app runtime remains unverified.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T02:28:29.704Z"
+}

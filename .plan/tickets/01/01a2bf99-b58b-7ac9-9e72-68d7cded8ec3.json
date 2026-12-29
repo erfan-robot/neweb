@@ -5,7 +5,7 @@
   "title": "Seed source, tooling and recovery plan",
   "kind": "task",
   "description": "Import screened source with demonstration names anonymized, no private paths or credentials. Preserve historical dependencies and legacy editor; add isolated Plantool and architecture analysis commands.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -21,7 +21,7 @@
     },
     {
       "text": "Architecture and advisory quality reports are generated against the committed tree",
-      "met": false
+      "met": true
     },
     {
       "text": "Public repository revision verified",
@@ -30,11 +30,12 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:20:51.466Z",
-  "updatedAt": "2026-12-29T02:25:38.593Z",
+  "updatedAt": "2026-12-29T02:28:29.691Z",
   "why": "Create a reproducible and privacy-screened starting point.",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-29T02:22:34.898Z",
-    "expiresAt": "2026-12-29T03:22:34.898Z"
-  }
+  "assignee": null,
+  "outcome": {
+    "summary": "Exact public import and corrected graph scope verified. Seed checks pass; reports artifact generated on GitHub Actions, scope excludes archived path with space and external import-map resolution is incomplete. Legacy app runtime remains unverified.",
+    "verifiedBy": "3 seed tests and Plantool validation, CI52433016705 and 52433125353 success, public source exact tree; no backend publication"
+  },
+  "completedAt": "2026-12-29T02:28:29.691Z"
 }
