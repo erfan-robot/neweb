@@ -1,30 +1,63 @@
 {
   "schemaVersion": 1,
-  "name": "Neweb — legacy TypeScript architecture",
+  "name": "Neweb \u2014 legacy TypeScript architecture",
   "roots": [
-    {"path":"packages/engine/packages","mode":"children"},
-    {"path":"packages/libraries","mode":"module","module":"libraries"},
-    {"path":"packages/editor/packages/core","mode":"module","module":"editor-core"},
-    {"path":"packages/editor/packages/deno","mode":"module","module":"editor-deno"},
-    {"path":"packages/editor/packages/web/src","mode":"module","module":"editor-web"},
-    {"path":"packages/editor/packages/web old","mode":"module","module":"editor-legacy"},
-    {"path":"packages/editor/scripts","mode":"module","module":"editor-build"},
-    {"path":"packages/editor/editor.ts","mode":"file","module":"editor-entry"},
-    {"path":"packages/editor/index.ts","mode":"file","module":"editor-entry"},
-    {"path":"playground","mode":"module","module":"playground"}
+    {
+      "path": "packages/engine/packages",
+      "mode": "children"
+    },
+    {
+      "path": "packages/libraries",
+      "mode": "module",
+      "module": "libraries"
+    },
+    {
+      "path": "packages/editor/packages/core",
+      "mode": "module",
+      "module": "editor-core"
+    },
+    {
+      "path": "packages/editor/packages/deno",
+      "mode": "module",
+      "module": "editor-deno"
+    },
+    {
+      "path": "packages/editor/packages/web/src",
+      "mode": "module",
+      "module": "editor-web"
+    },
+    {
+      "path": "packages/editor/scripts",
+      "mode": "module",
+      "module": "editor-build"
+    },
+    {
+      "path": "packages/editor/editor.ts",
+      "mode": "file",
+      "module": "editor-entry"
+    },
+    {
+      "path": "packages/editor/index.ts",
+      "mode": "file",
+      "module": "editor-entry"
+    },
+    {
+      "path": "playground",
+      "mode": "module",
+      "module": "playground"
+    }
   ],
   "descriptions": {
-    "core":"Scene/component runtime, loading, context and communication.",
-    "def":"Data definitions for scenes, resources, events, components and runtime.",
-    "api":"Public component authoring and tool types.",
-    "libraries":"Adapters for external UI/runtime libraries.",
-    "editor-core":"Editor schema and compiler utilities.",
-    "editor-deno":"Local HTTP/WebSocket server and editor services.",
-    "editor-web":"SolidJS web editor and component UI.",
-    "editor-legacy":"Older UI experiments; provenance and compatibility still to be assessed.",
-    "editor-build":"Legacy build and library bundling scripts.",
-    "editor-entry":"Local editor composition entry points.",
-    "playground":"Small example scene and component."
+    "core": "Scene/component runtime, loading, context and communication.",
+    "def": "Data definitions for scenes, resources, events, components and runtime.",
+    "api": "Public component authoring and tool types.",
+    "libraries": "Adapters for external UI/runtime libraries.",
+    "editor-core": "Editor schema and compiler utilities.",
+    "editor-deno": "Local HTTP/WebSocket server and editor services.",
+    "editor-web": "SolidJS web editor and component UI.",
+    "editor-build": "Legacy build and library bundling scripts.",
+    "editor-entry": "Local editor composition entry points.",
+    "playground": "Small example scene and component."
   },
-  "repositoryUrl":"https://github.com/erfan-robot/neweb"
+  "repositoryUrl": "https://github.com/erfan-robot/neweb"
 }

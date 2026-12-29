@@ -53,7 +53,9 @@ manual publish workflow is run. It does not publish or start the application.
 
 The graph describes committed TypeScript/JavaScript, not a complete runtime
 call graph. The original external import map and workspace aliases are
-currently outside the generator's static resolution capability. Its findings
+currently outside the generator's static resolution capability. The preserved
+legacy folder with a space in its name is excluded from graph scope because
+the pinned generator rejects that path; no legacy source was removed. Its findings
 are advisory, not proof of failure or correctness.
 
 ## Recovery status

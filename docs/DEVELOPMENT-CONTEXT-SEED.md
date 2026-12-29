@@ -29,7 +29,9 @@ No runtime implementation was silently rewritten.
   were anonymized. This is not a full security or provenance audit.
 - Preserve the original external import map initially; graph tool marks
   unsupported alias resolution as incomplete. Do not assume missing edges
-  are genuine architecture defects.
+  are genuine architecture defects. The original `web old` reference folder
+  is retained but excluded from the pinned graph adapter because its path
+  validator rejects spaces. This avoids renaming archived source merely for tooling.
 - No prior runtime tests were found. The initial seed checks validate structure,
   not application behavior. Future measurements should distinguish actual
   runtime/type/build tests from retrieval/context/tool timings.
