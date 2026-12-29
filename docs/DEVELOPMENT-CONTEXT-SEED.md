@@ -95,3 +95,10 @@ export. Keep the Deno host and generated client separated by a versioned
 protocol; first verify a local compiled host serving that client, with no
 authoring editor or additional Deno install required. Treat per-platform
 execution as an explicit test gate, not a guarantee of current support.
+
+
+The exporter was intended as a separate tool, strongly inspired by Godot.
+Keep a stable project-snapshot input/artifact output contract; the editor may
+invoke it and the export may run headlessly, while the actual runtime has no
+dependency on the exporter. Decide package/repository boundaries based on
+the recovered architecture instead of creating a second repository now.

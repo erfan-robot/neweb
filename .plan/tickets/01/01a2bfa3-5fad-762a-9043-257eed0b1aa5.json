@@ -43,9 +43,17 @@
     {
       "text": "validate Windows .exe on a real Windows runner before declaring Windows support",
       "met": false
+    },
+    {
+      "text": "Exporter is a separate tool/package with a documented, versioned project input and output contract",
+      "met": false
+    },
+    {
+      "text": "it can run headlessly without the editor, and the exported application/runtime does not import it. A separate repository is optional and not assumed.",
+      "met": false
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:31:24.845Z",
-  "updatedAt": "2026-12-29T02:40:17.836Z"
+  "updatedAt": "2026-12-29T02:42:10.077Z"
 }
