@@ -38,6 +38,29 @@ and generated clients, while retaining a language-neutral resource and
 communication format. The exporter is intended to be separate from the
 runtime and editor. Those are design goals, not complete features.
 
+### Scene-configured concurrency
+
+Keep UI components on the UI thread and put data acquisition, computation or
+other non-UI components into separately configured scenes. Inspired by Godot,
+Neweb's aim is to let developers choose where a scene runs in JSON rather than
+writing worker startup and message-routing boilerplate in each component.
+
+A scene can name a background worker with `config.thread.name`; Neweb's core
+contains a worker manager, scoped inputs and RPC/message routing. The broader
+design connects **Deno server workers and browser workers** over the
+client/server transport, so data and calls can move between execution contexts
+without coupling the data model to the UI.
+
+A local Deno probe confirmed that a named scene starts inside a real
+`DedicatedWorkerGlobalScope` and receives its configured input. The original
+worker-completion routing still needs repair, and end-to-end worker-to-worker
+transport across server and browser has not yet been validated. Worker code
+must remain compatible with its environment (for example, DOM APIs are not
+available inside browser workers). This is not automatic thread-safety or
+transparent sharing of arbitrary mutable objects.
+
+See [threading architecture and current limitations](docs/THREADING.md).
+
 See the [original vision and design boundaries](docs/VISION.md) for details.
 
 ## Project status

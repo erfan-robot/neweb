@@ -23,6 +23,14 @@ standalone host executable as an export target (Windows .exe to be verified
 separately). Begin with one local Deno host and generated web client before
 generalizing.
 
+Scene composition should also make concurrency explicit. Keep UI-side
+components on the UI thread, while independent data acquisition and compute
+components can live in named worker scenes. The framework is intended to
+route serialized data and RPC between server-side Deno workers and
+browser-side workers, with the same component abstractions rather than
+per-application thread plumbing. This remains a design goal for the complete
+cross-runtime path; see [THREADING.md](THREADING.md) for verified boundaries.
+
 The language-neutral goal is a versioned data/communication contract, not a
 claim that other language runtimes already work. Start with one reproducible
 local resource lifecycle and one deterministic code generator in Deno/TypeScript;
