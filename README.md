@@ -72,7 +72,12 @@ to start, connect and display the editor panels. The core playground needs
 locked toolchain. The full editor, schema generator, exporter and cross-language
 support are not production-ready or fully validated.
 
-There is no active development schedule; contributions and forks are welcome.
+The original framework was developed by its maintainer before the recent
+AI-assisted restoration. It is an unfinished experiment, not a fully
+supported product. **Pull requests, issues, and forks are welcome.** There is
+no active development schedule at present, but if the approach proves useful
+to others, the maintainer is open to continuing development in response to
+interest and concrete needs.
 
 ## Quick start
 
