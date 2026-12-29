@@ -4,7 +4,7 @@
   "number": 11,
   "title": "Prove typed application composition and a standalone exporter",
   "kind": "task",
-  "description": "Owner analogy: developers should be able to create applications like ComfyUI in a strongly typed TypeScript environment, with schema-defined data/code resources and extensible tools. Like Godot, keep the editable authoring project separate from a standalone generated end product. Start with one target format and a small typed composition instead of a universal visual editor or a new language.",
+  "description": "Owner intent: create applications like ComfyUI in a strongly typed, Deno-driven environment. An application consists of server and client by design; an explicit Godot-inspired exporter should compile a standalone host executable (including eventual Windows .exe) and its web client from schema-defined data/code resources. Keep authoring project separate from final artifact. Start with one target and the smallest real Deno host/client composition, not a universal visual editor or a new language.",
   "status": "todo",
   "priority": "high",
   "labels": [],
@@ -31,9 +31,21 @@
     {
       "text": "No claim of arbitrary language or application support until further adapters are proven",
       "met": false
+    },
+    {
+      "text": "Deno-first server and client are distinct modules with a documented protocol",
+      "met": false
+    },
+    {
+      "text": "the initial exported host serves the generated client locally and can be launched as a compiled executable without the authoring editor or a separate installed Deno runtime",
+      "met": false
+    },
+    {
+      "text": "validate Windows .exe on a real Windows runner before declaring Windows support",
+      "met": false
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:31:24.845Z",
-  "updatedAt": "2026-12-29T02:31:24.845Z"
+  "updatedAt": "2026-12-29T02:40:17.836Z"
 }

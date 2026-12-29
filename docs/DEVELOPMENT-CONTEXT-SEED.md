@@ -86,3 +86,12 @@ deterministic export, and independent execution without the editor. A single
 target is sufficient initially; neither a universal node IDE nor general
 cross-language code generation is presumed. The original implementation
 remains the starting point, not proof this export flow already exists.
+
+
+The owner additionally confirmed that Neweb is Deno-driven and that an
+application has a server and client by design. A compiled standalone host
+executable, including a Windows .exe target, is a desired property of the
+export. Keep the Deno host and generated client separated by a versioned
+protocol; first verify a local compiled host serving that client, with no
+authoring editor or additional Deno install required. Treat per-platform
+execution as an explicit test gate, not a guarantee of current support.

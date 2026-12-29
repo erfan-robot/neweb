@@ -22,8 +22,11 @@ that model.
 The owner describes the desired experience as ComfyUI-like extensibility with
 stronger TypeScript types, not restricted to AI workflows. An explicit
 Godot-inspired exporter should separate the editable resource/scene project
-from the final independently runnable artifact. Begin with one export target
-and a small typed composition before generalizing.
+from the final independently runnable artifact. Applications consist of a
+server and client by design. Deno drives the runtime and build, including a
+standalone host executable as an export target (Windows .exe to be verified
+separately). Begin with one local Deno host and generated web client before
+generalizing.
 
 The language-neutral goal is a versioned data/communication contract, not a
 claim that other language runtimes already work. Start with one reproducible
