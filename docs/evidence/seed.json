@@ -1,0 +1,10 @@
+{
+  "baseCommit": "7277620c39d0b6199aa7385a57fdedefd9cebd22",
+  "deno": "2.9.10",
+  "initialSeedTests": { "passed": 3, "failed": 0 },
+  "initialRuntimeTests": { "passed": 3, "failed": 0, "typecheck": false },
+  "initialStrictDiagnostics": 402,
+  "plantoolPin": "fa63c3fe6742462ed931fc573c6b2f15c05e994d",
+  "architecturePin": "c2f3d2acd130a4a7b414bc1bf42797747aac6d06",
+  "architectureLimit": "external importMap; 0 edges are incomplete"
+}
