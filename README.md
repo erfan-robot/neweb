@@ -174,19 +174,25 @@ deno task --config tools/maintenance.json --cwd . plan validate
 deno task --config tools/maintenance.json --cwd . plan:roadmap
 deno task --config tools/maintenance.json --cwd . architecture:setup
 deno task --config tools/maintenance.json --cwd . architecture:generate
+deno task --config tools/maintenance.json --cwd . architecture:check-graph
 deno task --config tools/maintenance.json --cwd . architecture:quality
 ```
 
 Open `dist/plantool-pages/index.html`, `dist/architecture/architecture.html`
 or `dist/quality/quality.html` locally. The architecture graph is static
 analysis, not a complete runtime call graph; unsupported legacy aliases and
-paths are marked or excluded rather than guessed. Code-quality findings are
+paths are marked or excluded rather than guessed. The local import map is
+mirrored in `deno.json` for static analysis; CI checks consistency and three
+known import edges against the exact Git revision. A green report does not
+mean the legacy runtime is strictly typechecked. Code-quality findings are
 advisory. The full historical source is preserved.
 
 ## Tests and dependency notes
 
 ```sh
 deno task --config tools/maintenance.json --cwd . test:seed
+deno task --config tools/maintenance.json --cwd . test:import-map
+deno task --config tools/maintenance.json --cwd . check:contracts
 deno task --config tools/maintenance.json --cwd . test:runtime
 ```
 
