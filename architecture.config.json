@@ -55,11 +55,6 @@
       "path": "packages/editor/packages/web/preview-dev.ts",
       "mode": "file",
       "module": "editor-build"
-    },
-    {
-      "path": "packages/editor/packages/web/vite.config.preview.ts",
-      "mode": "file",
-      "module": "editor-build"
     }
   ],
   "descriptions": {
