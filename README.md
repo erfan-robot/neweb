@@ -38,8 +38,8 @@ claim that other language runtimes already work. Start with one reproducible
 local resource lifecycle and one deterministic code generator in Deno/TypeScript;
 loading a code-bearing resource must not execute it implicitly. Only then expand the editor or
 evaluate another language adapter. This is not a new programming language or
-a demand to replace existing tools. Release license and third-party
-provenance remain open decisions.
+a demand to replace existing tools. Neweb's original project code is MIT-licensed; third-party
+provenance still requires review.
 
 | Area | Source |
 |---|---|
@@ -128,6 +128,12 @@ executed by the recovery preview. Do not use the historical broad-permission
 root tasks by default.
 
 See [development seed](docs/DEVELOPMENT-CONTEXT-SEED.md) for what was preserved,
-the measured starting point and the recovery plan. No license has been selected
-yet, and third-party components/attribution still need review before a formal
-open-source release.
+the measured starting point and the recovery plan.
+
+## License
+
+Neweb's original project code is available under the [MIT License](LICENSE).
+Third-party code, packages, assets and vendored/generated bundles retain their
+respective licenses and attribution requirements; the root MIT license does
+not relicense third-party material. Provenance and notices for the historical
+archive still need review before distributing a packaged release.
