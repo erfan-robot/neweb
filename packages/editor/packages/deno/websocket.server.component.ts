@@ -1,9 +1,7 @@
 import type { UUIDDef } from "@neweb";
 import type { NewebCommunication } from "@neweb/api";
 import { inject, input, onDestroy, onReady, Component, } from "@neweb/api";
-import { z } from "zod";
-
-const WsConnectionSchema = z.string().uuid();
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function WebSocketServer() {
   const logger = inject("logger");
@@ -21,6 +19,7 @@ function WebSocketServer() {
       package: "websocket.server"
     }
   }, { data: 8001 });
+  const allowedOrigin = input({ name: "allowedOrigin", namespace: { name: "neweb.editor", package: "websocket.server" } }, { data: "" });
   const config = inject("config");
   const tool = inject("tool");
   const sockets = new Map<string, WebSocket>();
@@ -29,6 +28,7 @@ function WebSocketServer() {
   onReady(() => {
     const communication: NewebCommunication = config.communication;
     websocketServer = Deno.serve({ hostname: host.data, port: port.data }, (req) => {
+      if (allowedOrigin.data && req.headers.get("origin") !== allowedOrigin.data) return new Response(null, { status: 403 });
       if (req.headers.get("upgrade") != "websocket") {
         return new Response(null, { status: 501 });
       }
@@ -37,7 +37,7 @@ function WebSocketServer() {
         const url = new URL(req.url);
         const params = url.searchParams;
         engineId = params.get("engineId");
-        engineId = WsConnectionSchema.safeParse(engineId).data;
+        if (!engineId || !uuid.test(engineId)) engineId = undefined;
         if (!engineId) {
           return new Response(null, { status: 501 });
         }

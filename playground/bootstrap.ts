@@ -1,18 +1,16 @@
 import { Neweb } from "@neweb/runtime";
 
-async function bootstrap() {
-  const neweb = new Neweb();
-  const scenePath = "./playground.scene.json";
-  const sceneUrl = new URL(scenePath, import.meta.url);
-  (globalThis as any).neweb = neweb;
-  console.log("loading playground scene");
-  const runner = await neweb.startFromUrl(sceneUrl);
-  if (runner.errors) {
-    console.error("Failed to start editor:", runner.errors);
-  } else {
-    console.log("editor started successfully");
-  }
-  console.log("editor shutted down");
+const engine = new Neweb();
+const run = engine.startFromUrl(new URL("./playground.scene.json", import.meta.url));
+if (!await engine.loaded) {
+  console.error((await run).errors);
+  Deno.exit(1);
 }
-
-bootstrap();
+console.log("Playground scene started");
+await engine.shutDown();
+const result = await run;
+if (result.errors?.length) {
+  console.error(result.errors);
+  Deno.exit(1);
+}
+console.log("Playground scene stopped");

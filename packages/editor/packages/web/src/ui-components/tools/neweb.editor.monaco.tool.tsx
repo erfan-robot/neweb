@@ -2,6 +2,7 @@ import type { ToolContextProps } from "@neweb/api";
 import type { editor } from "@/libs/monaco.ts";
 import { monacoApi, monaco } from "@/libs/monaco.ts";
 import { onMount } from "solid-js";
+import exampleSource from "../../editor/a.component.ts?raw";
 import { effect } from "solid-js/web";
 import { newebSolidApp } from "../providers/solid/solid.context.ts";
 import { createSignal } from "solid-js";
@@ -16,12 +17,7 @@ let monacoEditor: editor.IStandaloneCodeEditor | undefined;
 function MonacoEditorInner() {
   const [theme] = newebSolidApp.theme;
 
-  onMount(async () => {
-    const example = await fetch("/src/editor/a.component.ts");
-    example.text().then(text => {
-      model.setValue(text);
-    });
-  });
+  onMount(() => model.setValue(exampleSource));
 
   let containerRef: HTMLDivElement | undefined;
   let containerParentRef: HTMLDivElement | undefined;

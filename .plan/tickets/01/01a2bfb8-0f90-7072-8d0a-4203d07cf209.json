@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bfb8-0f90-7072-8d0a-4203d07cf209",
+  "number": 12,
+  "title": "Restore the historical Neweb archive to a locally runnable state",
+  "kind": "task",
+  "description": "Owner wants the archived application startable and visible, not an active framework rewrite. Confirm dependency-free core playground, restore only necessary original editor UI and server/client startup, review legacy dependencies and update or remove only those necessary for a safe tested launch. No public backend, no speculative new framework features, no recurring worker.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "A preserved source archive is more useful if a developer can reproduce its existing working UI and basic runtime.",
+  "acceptance": [
+    {
+      "text": "Minimal core scene starts and shuts down with a reproducible documented command and tests",
+      "met": true
+    },
+    {
+      "text": "Original editor renders actual controls in a local browser or exact remaining blocker documented",
+      "met": true
+    },
+    {
+      "text": "Legacy runtime is not publicly exposed and broad permissions avoided",
+      "met": true
+    },
+    {
+      "text": "Dependencies separated between runtime and optional editor, audit results documented and targeted compatible updates applied if justified",
+      "met": true
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T02:54:00.592Z",
+  "updatedAt": "2026-12-29T03:01:25.249Z",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-29T02:54:00.879Z",
+    "expiresAt": "2026-12-29T03:54:00.879Z"
+  }
+}

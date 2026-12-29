@@ -82,14 +82,50 @@ legacy folder with a space in its name is excluded from graph scope because
 the pinned generator rejects that path; no legacy source was removed. Its findings
 are advisory, not proof of failure or correctness.
 
-## Recovery status
+## Quick start (local recovery preview)
 
-The seed checks exercise the archived scene/config structure and local
-reference paths, **not** the legacy runtime or UI. The archived root tasks
-may attempt to install a large set of outdated dependencies; the editor
-contains broad-permission legacy scripts and dynamic RPC. Do not start it as
-a public service. The reproducible playground runtime and safe local startup
-will be restored in the tracked milestones.
+The sample scene uses only Deno and local TypeScript, with zero third-party
+runtime dependencies. Start and stop it explicitly:
+
+```sh
+deno task --config tools/maintenance.json --cwd . playground
+deno task --config tools/maintenance.json --cwd . test:runtime
+```
+
+To explore the original editor, start the actual local client and server in
+two terminals. The optional editor build requires npm for the isolated,
+integrity-locked frontend installation; Deno runs the backend and Vite.
+
+```sh
+# Terminal 1, repo root
+deno task --config tools/maintenance.json --cwd . preview:backend
+
+# Terminal 2, repo root
+cd packages/editor/packages/web
+npm ci --ignore-scripts
+npm run preview:dev
+```
+
+Open **http://127.0.0.1:5173/**. The original Content Browser, Monaco editor,
+Terminal and Detail panels connect to the local Neweb backend. Ctrl+C stops
+each command. The dev toolchain uses locally installed third-party UI and
+compiler packages; it requires read/environment/native-library access and
+permission to execute the installed esbuild binary. The backend has no
+external packages, network access only to the loopback listeners and no
+subprocess or write permissions. The preview intentionally excludes the old
+schema generator that launches a broad-permission subprocess. Do not expose
+this preview on a public server: authentication, RPC validation, editor
+resource editing, exporting, full typechecking and lifecycle cleanup of
+legacy UI signals are not release-certified.
+
+The isolated web installation drops unused legacy dependencies and uses
+Vite 7.3.8 plus a pinned parse5 8.1.1 security override (the Solid JSX
+compiler still has an older dependency range). The full npm audit of the
+new editor lock reported **0 known vulnerabilities** on 2026-12-29.
+This is not a guarantee of application security. The historical root Deno
+workspace and unused sources remain preserved, but are not installed or
+executed by the recovery preview. Do not use the historical broad-permission
+root tasks by default.
 
 See [development seed](docs/DEVELOPMENT-CONTEXT-SEED.md) for what was preserved,
 the measured starting point and the recovery plan. No license has been selected

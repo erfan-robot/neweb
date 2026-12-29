@@ -42,11 +42,11 @@ export class Neweb implements NewebObject {
   }
 
   get running() {
-    return this.running;
+    return this._active;
   }
 
   get loaded() {
-    return this._loaded.promise;
+    return this._loaded?.promise ?? Promise.resolve(false);
   }
 
   public readonly runtime: Runtime = "maintained";
@@ -59,6 +59,8 @@ export class Neweb implements NewebObject {
   public readonly start: number;
   public readonly id: number = 0;
 
+  private _active = false;
+  private _stopping: Promise<void> | undefined;
   private _running: Deferred<NewebRuntimeResult, string> | undefined;
   private _loaded: Deferred<boolean, boolean> | undefined;
   private contextManager: NewebContextManager;
@@ -86,20 +88,16 @@ export class Neweb implements NewebObject {
   }
 
   async shutDown() {
-    if (!this._running) {
-      return;
-    }
-    const result: NewebRuntimeResult = {
-      start: this.start,
-      stop: 0,
-    };
-    try {
-      result.errors = await this.contextManager.destroy();
-      result.stop = performance.now();
-      this._running.resolve(result);
-    } catch (error) {
-      result.errors = [error as Error];
-    }
+    if (!this._running) return;
+    if (this._stopping) return this._stopping;
+    if (!await this.loaded || !this._active) return;
+    if (this._stopping) return this._stopping;
+    this._stopping = (async () => {
+      const result = await this.onDestroy();
+      this._active = false;
+      this._running!.resolve(result);
+    })();
+    return this._stopping;
   }
 
   async startFromUrl(url: URL) {
@@ -111,11 +109,13 @@ export class Neweb implements NewebObject {
     }
     try {
       const result = await this.contextManager.buildRoot(url);
-      this._loaded.resolve(true);
       if (!result) {
         throw new Error(`something went wrong: ${result}`);
       }
+      this._active = true;
+      this._loaded.resolve(true);
     } catch (error) {
+      this._loaded.resolve(false);
       const result = await this.onDestroy(
         [error] as NewebRuntimeResult["errors"],
       );
@@ -132,10 +132,12 @@ export class Neweb implements NewebObject {
       errors,
     };
     try {
-      await this.contextManager.destroy();
+      const cleanupErrors = await this.contextManager.destroy();
+      if (cleanupErrors?.length) result.errors = [...(errors ?? []), ...cleanupErrors];
     } catch (error) {
-      result.errors = [error as Error];
+      result.errors = [...(errors ?? []), error as Error];
     }
+    result.stop = performance.now();
     this.engines.delete(this.engineId);
     return result;
   }

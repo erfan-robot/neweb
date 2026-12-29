@@ -1,7 +1,4 @@
 import { inject, input, onDestroy, onReady, Component, registerMethod, NewebCommunication } from "@neweb/api";
-import { z } from "zod";
-
-const httpConnectionSchema = z.string().uuid();
 
 
 function HttpServer() {
@@ -20,6 +17,7 @@ function HttpServer() {
       package: "open.api.server"
     }
   }, { data: 8000 });
+  const allowedOrigin = input({ name: "allowedOrigin", namespace: { name: "neweb.editor", package: "open.api.server" } }, { data: "" });
   const config = inject("config");
   const sockets = new Map<string, WebSocket>();
   let httpServer: Deno.HttpServer | undefined;
@@ -27,6 +25,7 @@ function HttpServer() {
   onReady(() => {
     const communication: NewebCommunication = config.communication;
     httpServer = Deno.serve({ port: port.data, hostname: host.data }, async (request: Request) => {
+      if (allowedOrigin.data && request.headers.get("origin") !== allowedOrigin.data) return new Response(null, { status: 403 });
       try {
         const response = await communication.httpEmitter(request);
         if (response) return response;

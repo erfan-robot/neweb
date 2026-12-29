@@ -4,28 +4,20 @@
   "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --config ./vite.config.node.ts",
-    "build": "vite build --config ./vite.config.node.ts",
-    "build-debug": "vite build --config ./vite.config.node.ts --debug",
-    "preview": "vite preview"
+    "preview:dev": "deno run --no-config --no-lock --no-npm --no-remote --allow-read=. --allow-run=deno preview-dev.ts"
   },
   "dependencies": {
     "@corvu/resizable": "^0.2.5",
     "@kobalte/core": "^0.13.11",
-    "@radix-ui/react-tabs": "^1.1.12",
     "@tailwindcss/vite": "^4.1.11",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "eruda": "^3.4.3",
     "lucide-solid": "^0.539.0",
     "monaco-editor": "^0.52.2",
     "solid-js": "^1.9.7",
-    "solid-resizable-panels": "^0.5.4",
     "solid-sonner": "^0.2.8",
     "tailwind-merge": "^3.3.1",
-    "tailwindcss": "^4.1.11",
-    "tailwindcss-animate": "^1.0.7",
-    "vconsole": "^3.15.1"
+    "tailwindcss": "^4.1.11"
   },
   "devDependencies": {
     "daisyui": "^5.0.50",
@@ -33,5 +25,9 @@
     "vite": "^7.1.1",
     "vite-plugin-monaco-editor-esm": "^2.0.2",
     "vite-plugin-solid": "^2.11.7"
+  },
+  "overrides": {
+    "babel-preset-solid": "1.9.19",
+    "parse5": "8.1.1"
   }
 }

@@ -3,7 +3,7 @@ import { Show } from "solid-js";
 import { createSignal, onMount, onCleanup } from "solid-js";
 import { render } from "solid-js/web";
 
-export const scenePath = `${import.meta.dirname ?? "."}/scenes/editor.scene.json`;
+export const scenePath = `/scenes/editor.scene.json`;
 type RunningState = "loading" | "running" | "stopped";
 
 function bootstrap() {

@@ -8,6 +8,9 @@
     "architecture:generate": "deno run --no-config --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts generate --out dist/architecture",
     "architecture:quality": "deno run --no-config --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts quality --out dist/quality",
     "architecture:context": "deno run --no-config --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts context",
-    "test:seed": "deno test --no-config --no-lock --no-npm --no-remote --allow-read=playground,packages,deno.json,import.map.json,architecture.config.json,tools tests/import-seed.test.ts"
+    "test:seed": "deno test --no-config --no-lock --no-npm --no-remote --allow-read=playground,packages,deno.json,import.map.json,architecture.config.json,tools tests/import-seed.test.ts",
+    "test:runtime": "deno test --no-check --no-config --no-lock --no-npm --no-remote --import-map=import.map.json --allow-read=playground,packages/engine tests/runtime-smoke.test.ts",
+    "playground": "deno run --no-config --no-lock --no-npm --no-remote --import-map=import.map.json --allow-read=playground,packages/engine playground/bootstrap.ts",
+    "preview:backend": "deno run --no-config --no-lock --no-npm --no-remote --import-map=import.map.json --allow-read=packages/editor,packages/engine,specs --allow-net=127.0.0.1:8000,127.0.0.1:8001 packages/editor/local-preview.ts"
   }
 }

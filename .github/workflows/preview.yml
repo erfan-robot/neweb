@@ -1,0 +1,55 @@
+name: Local runtime and editor preview
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test dependency-free runtime
+        run: |
+          deno task --config tools/maintenance.json --cwd . test:runtime
+          deno task --config tools/maintenance.json --cwd . playground
+      - name: Install only the locked editor packages (no lifecycle scripts)
+        working-directory: packages/editor/packages/web
+        run: |
+          npm ci --ignore-scripts --no-fund
+          npm audit --audit-level=high
+      - name: Install browser test tooling (not an app dependency)
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Smoke-test the actual original editor on loopback
+        run: |
+          deno task --config tools/maintenance.json --cwd . preview:backend > /tmp/neweb-backend.log 2>&1 &
+          backend=$!
+          (cd packages/editor/packages/web && npm run preview:dev) > /tmp/neweb-web.log 2>&1 &
+          web=$!
+          trap 'kill "$web" "$backend" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python tests/editor-smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editor-smoke-evidence
+          path: |
+            neweb-preview.png
+            /tmp/neweb-backend.log
+            /tmp/neweb-web.log
