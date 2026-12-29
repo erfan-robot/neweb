@@ -14,6 +14,6 @@
     "preview:backend": "deno run --no-config --no-lock --no-npm --no-remote --import-map=import.map.json --allow-read=packages/editor,packages/engine,specs --allow-net=127.0.0.1:8000,127.0.0.1:8001 packages/editor/local-preview.ts",
     "check:contracts": "deno check --no-config --no-lock --no-npm --no-remote packages/engine/packages/def/index.ts packages/engine/packages/core/primitives/index.ts",
     "test:import-map": "deno test --no-config --no-lock --no-npm --no-remote --allow-read=deno.json,import.map.json tests/import-map-sync.test.ts",
-    "architecture:check-graph": "deno run --no-config --no-lock --no-npm --no-remote --allow-read=dist/architecture tools/check-graph.ts"
+    "architecture:check-graph": "deno run --no-config --no-lock --no-npm --no-remote --allow-read=dist/architecture --allow-run=git tools/check-graph.ts"
   }
 }

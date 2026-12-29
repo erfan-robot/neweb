@@ -29,11 +29,14 @@ jobs:
           deno task --config tools/maintenance.json --cwd . plan validate
           deno task --config tools/maintenance.json --cwd . plan check
           deno task --config tools/maintenance.json --cwd . test:seed
+          deno task --config tools/maintenance.json --cwd . test:import-map
+          deno task --config tools/maintenance.json --cwd . check:contracts
           deno task --config tools/maintenance.json --cwd . plan:roadmap
       - name: Build advisory reports from exact Git revision
         run: |
           deno task --config tools/maintenance.json --cwd . architecture:setup
           deno task --config tools/maintenance.json --cwd . architecture:generate
+          deno task --config tools/maintenance.json --cwd . architecture:check-graph
           deno task --config tools/maintenance.json --cwd . architecture:quality
       - name: Prepare read-only report artifact
         run: |
