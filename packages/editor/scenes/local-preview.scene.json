@@ -1,0 +1,119 @@
+{
+  "version": "1.0.0",
+  "name": "neweb.editor",
+  "type": "parent",
+  "entities": [
+    {
+      "components": [
+        {
+          "component": {
+            "name": "server",
+            "namespace": {
+              "name": "neweb.editor",
+              "package": "websocket"
+            }
+          }
+        },
+        {
+          "component": {
+            "name": "server",
+            "namespace": {
+              "name": "neweb.editor",
+              "package": "http"
+            }
+          }
+        },
+        {
+          "component": {
+            "name": "reader",
+            "namespace": {
+              "name": "neweb.editor",
+              "package": "component"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "name": "server",
+      "href": "websocket.server.component.ts",
+      "namespace": {
+        "name": "neweb.editor",
+        "package": "websocket"
+      }
+    },
+    {
+      "name": "server",
+      "href": "http.server.component.ts",
+      "namespace": {
+        "name": "neweb.editor",
+        "package": "http"
+      }
+    },
+    {
+      "name": "reader",
+      "href": "component.reader.component.ts",
+      "namespace": {
+        "name": "neweb.editor",
+        "package": "component"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "name": "neweb.deno.fileserver.path",
+      "scope": "thread",
+      "data": "./../../dist/web/"
+    },
+    {
+      "name": "neweb.deno.web-compiler.path",
+      "scope": "thread",
+      "data": "./../../../engine/packages/core/neweb.ts"
+    },
+    {
+      "name": "newneweb.trpc.path",
+      "scope": "app",
+      "data": "/trpc"
+    },
+    {
+      "name": "host",
+      "namespace": {
+        "name": "neweb.editor",
+        "package": "websocket.server"
+      },
+      "data": "127.0.0.1",
+      "scope": "app"
+    },
+    {
+      "name": "allowedOrigin",
+      "namespace": {
+        "name": "neweb.editor",
+        "package": "websocket.server"
+      },
+      "data": "http://127.0.0.1:5173",
+      "scope": "app"
+    },
+    {
+      "name": "allowedOrigin",
+      "namespace": {
+        "name": "neweb.editor",
+        "package": "open.api.server"
+      },
+      "data": "http://127.0.0.1:5173",
+      "scope": "app"
+    }
+  ],
+  "base": {
+    "component": "./../packages/deno/"
+  },
+  "config": {
+    "runtime": "deno",
+    "mode": "maintained",
+    "logger": {
+      "level": "debug"
+    },
+    "isHost": true
+  }
+}

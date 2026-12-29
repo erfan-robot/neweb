@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bfb8-11fd-70cc-9619-9358d5ca225f",
+  "ticketId": "01a2bfb8-0f90-7072-8d0a-4203d07cf209",
+  "body": "Initial dependency-free playground with pinned Deno 2.9.10 and legacy import map printed both expected greetings. Explicit load/shutdown also succeeded, but engine registry entry persisted and running getter was recursively defined. Root install of old workspace attempted many packages, failed due cloud registry connection reset. Separate smallest core and optional UI build, no legacy -A command.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T02:54:01.213Z"
+}
