@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bfc1-3557-72d8-aada-6c820c727403",
+  "ticketId": "01a2bfb8-0f90-7072-8d0a-4203d07cf209",
+  "body": "Merged user-approved PR #1: c87b2f3, exact verified tree 014f565. Both PR workflows passed (52437706599 seed/reports and 52437706667 runtime/editor including clean lock installation, audit and browser smoke). The preview is local and reproducible; remaining architecture milestones stay parked.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T03:04:00.087Z"
+}

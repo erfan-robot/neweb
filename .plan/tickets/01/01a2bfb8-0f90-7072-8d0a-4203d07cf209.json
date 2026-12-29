@@ -5,7 +5,7 @@
   "title": "Restore the historical Neweb archive to a locally runnable state",
   "kind": "task",
   "description": "Owner wants the archived application startable and visible, not an active framework rewrite. Confirm dependency-free core playground, restore only necessary original editor UI and server/client startup, review legacy dependencies and update or remove only those necessary for a safe tested launch. No public backend, no speculative new framework features, no recurring worker.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -31,10 +31,10 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:54:00.592Z",
-  "updatedAt": "2026-12-29T03:01:25.249Z",
-  "assignee": {
-    "agent": "Dot",
-    "claimedAt": "2026-12-29T02:54:00.879Z",
-    "expiresAt": "2026-12-29T03:54:00.879Z"
-  }
+  "updatedAt": "2026-12-29T03:04:00.079Z",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged user-approved PR #1: c87b2f3, exact verified tree 014f565. Both PR workflows passed (52437706599 seed/reports and 52437706667 runtime/editor including clean lock installation, audit and browser smoke). The preview is local and reproducible; remaining architecture milestones stay parked."
+  },
+  "completedAt": "2026-12-29T03:04:00.079Z"
 }
