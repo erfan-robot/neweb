@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "number": 3,
+  "title": "Restore reproducible Deno runtime bootstrap",
+  "kind": "task",
+  "description": "Start with playground/hello and core only; separate from frontend dependency installation, pin versions and document failure evidence.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "acceptance": [
+    {
+      "text": "Fresh checkout resolves minimal runtime dependencies",
+      "met": false
+    },
+    {
+      "text": "Tiny JSON scene loads two configured components with correct scoped input",
+      "met": false
+    },
+    {
+      "text": "Runtime startup, error and shutdown lifecycle operate without hangs",
+      "met": false
+    },
+    {
+      "text": "Independent regression test runs under restricted permissions",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T02:20:51.572Z",
+  "updatedAt": "2026-12-29T02:22:17.207Z",
+  "why": "A minimal verified runtime establishes whether the original architecture still works."
+}

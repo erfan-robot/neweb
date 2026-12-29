@@ -1,0 +1,9 @@
+{
+  "version": "0.8.9",
+  "config": "./tsconfig.json",
+  "tasks": {
+    "compile-libraries": "deno run -A ./build.libraries.ts",
+    "compile-neweb": "deno run -A ./compile.neweb.ts",
+    "compile-tailwind": "deno run -A npm:@tailwindcss/cli -i ./dist/web/tailwind.css -o ./dist/web/styles.css"
+  }
+}

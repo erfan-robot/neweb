@@ -1,0 +1,52 @@
+{
+  "folders": [
+    {
+      "name": "core",
+      "path": "."
+    },
+    {
+      "name": "deno-scenes",
+      "path": "packages/editor/scenes"
+    },
+    {
+      "name": "libraries",
+      "path": "packages/libraries"
+    },
+    {
+      "name": "web-scenes",
+      "path": "packages/editor/packages/web/public/scenes"
+    },
+    {
+      "name": "deno-components",
+      "path": "packages/editor/packages/deno"
+    },
+    {
+      "name": "web",
+      "path": "packages/editor/packages/web"
+    },
+    {
+      "name": "web-components",
+      "path": "packages/editor/packages/web/src/"
+    },
+    {
+      "name": "engine",
+      "path": "packages/engine/packages/core"
+    },
+    {
+      "name": "editor",
+      "path": "packages/editor"
+    },
+    {
+      "name": "specs",
+      "path": "specs/"
+    },
+    {
+      "name": "def",
+      "path": "packages/engine/packages/def"
+    },
+    {
+      "name": "neweb-api",
+      "path": "packages/engine/packages/api"
+    }
+  ],
+}

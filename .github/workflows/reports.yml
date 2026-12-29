@@ -1,0 +1,67 @@
+name: Neweb seed checks and reports
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish only read-only reports (requires GitHub Pages Actions enabled)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.10
+      - name: Validate seed and roadmap without installing the legacy workspace
+        run: |
+          deno task --config tools/maintenance.json --cwd . plan validate
+          deno task --config tools/maintenance.json --cwd . plan check
+          deno task --config tools/maintenance.json --cwd . test:seed
+          deno task --config tools/maintenance.json --cwd . plan:roadmap
+      - name: Build advisory reports from exact Git revision
+        run: |
+          deno task --config tools/maintenance.json --cwd . architecture:setup
+          deno task --config tools/maintenance.json --cwd . architecture:generate
+          deno task --config tools/maintenance.json --cwd . architecture:quality
+      - name: Prepare read-only report artifact
+        run: |
+          mkdir -p dist/site/architecture dist/site/quality
+          cp dist/plantool-pages/index.html dist/site/index.html
+          touch dist/site/.nojekyll
+          cp dist/architecture/architecture.html dist/architecture/architecture.svg dist/architecture/architecture.json dist/site/architecture/
+          cp dist/quality/quality.html dist/quality/quality.json dist/site/quality/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neweb-read-only-reports
+          path: dist/site
+      - if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+      - if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/site
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{steps.deployment.outputs.page_url}}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf99-b72e-7385-a6b6-be583ef0c1bf",
+  "number": 7,
+  "title": "Define the smallest useful public product and license",
+  "kind": "task",
+  "description": "Owner review of whether this is primarily a scene-driven app framework, component/RPC runtime, editor, or combination; audit third-party UI and generated bundle provenance; choose license only with owner approval.",
+  "status": "in_planning",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "acceptance": [
+    {
+      "text": "Owner confirms target user and examples",
+      "met": false
+    },
+    {
+      "text": "Third-party provenance reviewed and notices retained",
+      "met": false
+    },
+    {
+      "text": "Explicit license decision before claiming open source",
+      "met": false
+    },
+    {
+      "text": "No public runnable editor without security review",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T02:20:51.886Z",
+  "updatedAt": "2026-12-29T02:22:17.529Z",
+  "why": "A public repository is not automatically an open-source release."
+}

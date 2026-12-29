@@ -1,0 +1,5 @@
+{
+  "name": "@neweb/editor",
+  "version": "0.8.9",
+  "exports": "./index.ts"
+}

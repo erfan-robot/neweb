@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "paths": [
+    ".plan/comments/01/01a2bf9b-4a33-727c-956f-2c9caa542367.json",
+    ".plan/config.json",
+    ".plan/relationships/01/01a2bf99-b5f9-76c0-a0b1-007012bbedc8.json",
+    ".plan/relationships/01/01a2bf99-b641-7a33-bc46-436af6b3f07f.json",
+    ".plan/relationships/01/01a2bf99-b695-7db3-91c0-2aba2aa598f4.json",
+    ".plan/relationships/01/01a2bf99-b6eb-7c89-9ca2-0adc4be1b188.json",
+    ".plan/relationships/01/01a2bf99-b6ed-7394-8c19-5fdc934f56f9.json",
+    ".plan/relationships/01/01a2bf99-b786-765b-8571-bb52cbd8cf4e.json",
+    ".plan/relationships/01/01a2bf99-b78a-799f-b93c-c78fbed19cb8.json",
+    ".plan/relationships/01/01a2bf99-b78d-71cf-8023-bf1a6a127528.json",
+    ".plan/relationships/01/01a2bf99-b790-77d9-bb2d-0086d6b15b6d.json",
+    ".plan/tickets/01/01a2bf99-b543-7b99-923d-c808a6ca460d.json",
+    ".plan/tickets/01/01a2bf99-b58b-7ac9-9e72-68d7cded8ec3.json",
+    ".plan/tickets/01/01a2bf99-b5f4-7a24-ba7f-a2bbada5e038.json",
+    ".plan/tickets/01/01a2bf99-b63e-71ba-a629-4271ed2096ec.json",
+    ".plan/tickets/01/01a2bf99-b68c-7aaa-ae3d-1bbefc49d695.json",
+    ".plan/tickets/01/01a2bf99-b6e7-76f8-b7a3-4c2fa02d86b7.json",
+    ".plan/tickets/01/01a2bf99-b72e-7385-a6b6-be583ef0c1bf.json",
+    ".plan/tickets/01/01a2bf99-b781-7535-93c4-d595e966a391.json"
+  ]
+}

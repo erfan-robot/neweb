@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "name": "@editor/deno",
+  "exports": "./index.ts",
+  "compilerOptions": {
+    "lib": [
+      "deno.ns",
+      "ES2020",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  }
+}

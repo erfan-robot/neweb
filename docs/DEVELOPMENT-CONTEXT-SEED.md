@@ -1,0 +1,47 @@
+# Neweb recovery seed
+
+Date: 2026-12-29. Starting point: original owner's supplied Neweb archive.
+290 regular files after omitting macOS archive metadata (289 tracked; one local editor settings file excluded by its existing ignore rule); original archive
+remains unchanged. The source, legacy configurations, old editor, lockfiles
+and historical generated public JS/source map are retained as reference. Two
+playground sample input values were replaced with generic names. New root
+.gitignore excludes environment files, private keys, dependency/build caches.
+No runtime implementation was silently rewritten.
+
+## Initial findings (static inspection only)
+
+- Core version reports 0.9.6; package metadata includes 0.8.9 and 1.0.0.
+  Confirm the actual compatible format/version instead of guessing.
+- Typical runtime sequence: load JSON scene, resolve component definitions,
+  instantiate scoped entities, run lifecycle hooks and connect services.
+- The example is especially informative: class plus child function component
+  and scene/entity scoped inputs. Establish that as a small executable test.
+- `Neweb.running` appears to call the same getter recursively. Reproduce in a
+  unit test, then fix lifecycle state within NEWEB-3; no behavior change yet.
+- Legacy root Deno workspace task attempted to resolve the entire Solid/Vite
+  dependency set and encountered registry connection errors. Separate no-npm
+  maintenance config works without loading the old application.
+- Editor side includes dynamic imports, worker dispatch, HTTP/WebSocket/RPC
+  and schema-generation subprocesses with broad permissions. They are not
+  verified for untrusted scenes or public hosting.
+- Source scan for common credential patterns, personal email/absolute user
+  paths and private key material found no obvious credentials; sample names
+  were anonymized. This is not a full security or provenance audit.
+- Preserve the original external import map initially; graph tool marks
+  unsupported alias resolution as incomplete. Do not assume missing edges
+  are genuine architecture defects.
+- No prior runtime tests were found. The initial seed checks validate structure,
+  not application behavior. Future measurements should distinguish actual
+  runtime/type/build tests from retrieval/context/tool timings.
+
+## Next milestones
+
+1. Reproduce minimal Deno runtime startup/scene input/shutdown, pin minimal
+   dependencies, and add independent tests.
+2. Verify scope isolation and lifecycle cleanup.
+3. Set a clear trust boundary for dynamic imports, RPC, and local editor.
+4. Restore the editor's smallest scene inspector with real browser testing.
+5. Owner confirms target audience, essential use case and license; verify
+   third-party provenance before naming an open-source release.
+
+No auto-deployment of application code or schedule is implied by this seed.

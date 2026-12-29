@@ -1,0 +1,226 @@
+{
+  "$ref": "#/definitions/ResourceDataDef",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "NamespaceDef": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "package": {
+          "type": "string"
+        },
+        "version": {
+          "$ref": "#/definitions/VersionDef"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "ResourceData": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        },
+        {
+          "items": {
+            "$ref": "#/definitions/ResourceData"
+          },
+          "type": "array"
+        }
+      ]
+    },
+    "ResourceDataDataUrl": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "type": {
+          "const": "resourceData",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "url"
+      ],
+      "type": "object"
+    },
+    "ResourceDataDef": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ResourceDataDefInline"
+        },
+        {
+          "$ref": "#/definitions/ResourceDataLazy"
+        }
+      ]
+    },
+    "ResourceDataDefInline": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/ResourceData"
+        },
+        "id": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "runtime": {
+          "$ref": "#/definitions/Runtime"
+        },
+        "scope": {
+          "$ref": "#/definitions/ScopeDef"
+        },
+        "type": {
+          "const": "inline",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data",
+        "name",
+        "type"
+      ],
+      "type": "object"
+    },
+    "ResourceDataDefinitionUrl": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "type": {
+          "const": "resourceDefinition",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "url"
+      ],
+      "type": "object"
+    },
+    "ResourceDataLazy": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ResourceDataSchemaUrl"
+        },
+        {
+          "$ref": "#/definitions/ResourceDataDataUrl"
+        },
+        {
+          "$ref": "#/definitions/ResourceDataDefinitionUrl"
+        }
+      ]
+    },
+    "ResourceDataSchemaUrl": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "type": {
+          "const": "schema",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "url"
+      ],
+      "type": "object"
+    },
+    "Runtime": {
+      "enum": [
+        "deno",
+        "bun",
+        "node",
+        "web",
+        "worker",
+        "react-native",
+        "android",
+        "ios",
+        "windows",
+        "linux",
+        "macos",
+        "freebsd",
+        "openbsd",
+        "netbsd",
+        "solaris",
+        "dragonfly",
+        "illumos",
+        "rhel",
+        "centos",
+        "fedora",
+        "debian",
+        "ubuntu",
+        "arch",
+        "alpine",
+        "docker",
+        "maintained",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "ScopeDef": {
+      "enum": [
+        "app",
+        "thread",
+        "scene",
+        "entity"
+      ],
+      "type": "string"
+    },
+    "VersionDef": {
+      "type": [
+        "string"
+      ]
+    }
+  }
+}

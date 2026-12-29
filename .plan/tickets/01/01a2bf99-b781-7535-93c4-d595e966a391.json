@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf99-b781-7535-93c4-d595e966a391",
+  "number": 8,
+  "title": "Publish a documented minimal example",
+  "kind": "task",
+  "description": "Demonstrate the smallest real useful scene in a clean checkout, with a guide, independent tests and supported runtime constraints.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "acceptance": [
+    {
+      "text": "One useful end-to-end example",
+      "met": false
+    },
+    {
+      "text": "Instructions work from fresh checkout",
+      "met": false
+    },
+    {
+      "text": "CI validates minimal runtime",
+      "met": false
+    },
+    {
+      "text": "Known unsupported features and license documented",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T02:20:51.968Z",
+  "updatedAt": "2026-12-29T02:22:17.598Z",
+  "why": "A short reproducible example communicates the value better than feature volume."
+}

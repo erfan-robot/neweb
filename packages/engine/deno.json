@@ -1,0 +1,9 @@
+{
+  "name": "@neweb/core",
+  "version": "0.8.9",
+  "config": "./tsconfig.json",
+  "exports": "./index.ts",
+  "compilerOptions": {
+    "lib": ["esnext", "DOM"]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.editor.json" },
+  ],
+  "compilerOptions": {
+    "baseUrl": ".",
+    "jsx": "react-jsx",
+    "jsxImportSource": "solid-js",
+    "paths": {
+      "~/*": ["./src/*"],
+      "@/*": ["./src/*"],
+      "@app/ui/*": ["./src/components/app/*"],
+      "@editor/ui/*": ["./src/components/editor/*"],
+      "@app/*": ["./src/app/*"],
+      "@editor/*": ["./src/editor/*"],
+      "@neweb/specs": ["./../../../engine/packages/def/index.ts"],
+      "@neweb/api": ["./../../../engine/packages/component/index.ts"],
+      "@neweb": ["./../../../engine/packages/core/index.ts"],
+      "@neweb/runtime": ["./../../../engine/packages/core/index.ts"]
+    }
+  }
+}

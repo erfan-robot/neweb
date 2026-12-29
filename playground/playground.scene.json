@@ -1,0 +1,48 @@
+{
+  "version": "1.0.0",
+  "type": "parent",
+  "name": "playground",
+  "entities": [
+    {
+      "components": [
+        {
+          "component": "hello::default"
+        }
+      ]
+    },
+    {
+      "inputs": [
+        {
+          "name": "hello.username",
+          "data": "Example User",
+          "scope": "entity"
+        }
+      ],
+      "components": [
+        {
+          "component": "hello::select(world)"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "name": "hello.username",
+      "data": "Example"
+    }
+  ],
+  "paths": [
+    {
+      "name": "hello",
+      "href": "hello.component.ts"
+    }
+  ],
+  "base": {
+    "component": "./"
+  },
+  "config": {
+    "logger": {
+      "level": "debug"
+    }
+  }
+}

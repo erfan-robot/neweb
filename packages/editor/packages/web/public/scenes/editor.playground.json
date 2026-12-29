@@ -1,0 +1,104 @@
+{
+  "name": "editor.node",
+  "version": "1.0.0",
+  "type": "parent",
+  "entities": [
+    {
+      "components": [
+        {
+          "component": {
+            "name": "editor",
+            "namespace": {
+              "name": "neweb.editor"
+            }
+          }
+        },
+        {
+          "component": {
+            "name": "connection",
+            "namespace": {
+              "name": "neweb.editor"
+            }
+          }
+        },
+        {
+          "component": {
+            "name": "a",
+            "namespace": {
+              "name": "neweb.editor"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "component": {
+            "name": "b",
+            "namespace": {
+              "name": "neweb.editor"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "name": "editor",
+      "href": "editor.component.ts",
+      "namespace": {
+        "name": "neweb.editor"
+      }
+    },
+    {
+      "name": "connection",
+      "href": "editor.connection.component.ts",
+      "namespace": {
+        "name": "neweb.editor"
+      }
+    },
+    {
+      "name": "a",
+      "href": "a.component.ts",
+      "namespace": {
+        "name": "neweb.editor"
+      }
+    },
+    {
+      "name": "b",
+      "href": "b.component.ts",
+      "namespace": {
+        "name": "neweb.editor"
+      }
+    },
+    {
+      "name": "offscreen",
+      "href": "offscreen.scene.json"
+    }
+  ],
+  "base": {
+    "component": "./../src/editor/",
+    "uiComponent": "./../src/editor/tools/"
+  },
+  "resources": [
+    {
+      "type": "resourceData",
+      "name": "todoExample",
+      "url": "https://jsonplaceholder.typicode.com/todos/1"
+    }
+  ],
+  "config": {
+    "runtime": "web",
+    "clientConfig": {
+    },
+    "logger": {
+      "level": "warn",
+      "withStack": false,
+      "allowLevelSwitch": true
+    },
+    "singleThread": false,
+    "isHost": false
+  }
+}

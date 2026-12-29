@@ -1,0 +1,1645 @@
+{
+  "$ref": "#/definitions/SceneDef",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AssetDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/AssetType"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "url"
+      ],
+      "type": "object"
+    },
+    "AssetType": {
+      "enum": [
+        "image",
+        "video",
+        "audio",
+        "document",
+        "3DModel",
+        "font",
+        "texture",
+        "other",
+        "style",
+        "css",
+        "script",
+        "json",
+        "text"
+      ],
+      "type": "string"
+    },
+    "BaseType": {
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "type": "string"
+        },
+        "component": {
+          "type": "string"
+        },
+        "library": {
+          "type": "string"
+        },
+        "maintained": {
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "resourceData": {
+          "type": "string"
+        },
+        "resourceDefinition": {
+          "type": "string"
+        },
+        "scene": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "uiComponent": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ComponentBuilder": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ComponentSelectorString"
+        },
+        {
+          "$ref": "#/definitions/CreateComponentBuilder"
+        }
+      ]
+    },
+    "ComponentConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "runtime": {
+          "$ref": "#/definitions/Runtime"
+        },
+        "scope": {
+          "$ref": "#/definitions/ComponentScope"
+        },
+        "thread": {
+          "$ref": "#/definitions/ThreadConfig"
+        }
+      },
+      "type": "object"
+    },
+    "ComponentDef": {
+      "additionalProperties": false,
+      "properties": {
+        "commands": {
+          "additionalProperties": false,
+          "properties": {
+            "app": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            },
+            "engine": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            },
+            "maintained": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "component": {
+          "$ref": "#/definitions/ComponentBuilder"
+        },
+        "config": {
+          "$ref": "#/definitions/ComponentConfig"
+        },
+        "type": {
+          "$ref": "#/definitions/ComponentType"
+        },
+        "uid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/definitions/UUIDDef"
+            }
+          ]
+        }
+      },
+      "required": [
+        "component"
+      ],
+      "type": "object"
+    },
+    "ComponentScope": {
+      "enum": [
+        "app",
+        "thread",
+        "scene",
+        "entity"
+      ],
+      "type": "string"
+    },
+    "ComponentSelectorChildren": {
+      "pattern": "^([a-zA-Z_][\\w]*|[a-zA-Z_][\\w]*\\.[a-zA-Z_][\\w]*|[a-zA-Z_][\\w]*\\.[a-zA-Z_][\\w]*\\.[a-zA-Z_][\\w]*)::select\\(([a-zA-Z_][\\w]*|[a-zA-Z_][\\w]*\\.[a-zA-Z_][\\w]*|[a-zA-Z_][\\w]*\\.[a-zA-Z_][\\w]*\\.[a-zA-Z_][\\w]*)\\)$",
+      "type": "string"
+    },
+    "ComponentSelectorMain": {
+      "pattern": "^([a-zA-Z_][\\w]*|[a-zA-Z_][\\w]*\\.[a-zA-Z_][\\w]*|[a-zA-Z_][\\w]*\\.[a-zA-Z_][\\w]*\\.[a-zA-Z_][\\w]*)::default$",
+      "type": "string"
+    },
+    "ComponentSelectorString": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ComponentSelectorMain"
+        },
+        {
+          "$ref": "#/definitions/ComponentSelectorChildren"
+        }
+      ]
+    },
+    "ComponentType": {
+      "description": "provider: A component that provides data or functionality to other components. ui: A component that is responsible for the user interface.\n\n**Component Types:**\n- `provider`: Provides data\n- `consumer`: Consumes data\n- `ui`: User interface",
+      "enum": [
+        "provider",
+        "consumer",
+        "io",
+        "controller",
+        "monitor",
+        "auto",
+        "ui",
+        "blueprint"
+      ],
+      "type": "string"
+    },
+    "ConnectableDef": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "type": {
+          "$ref": "#/definitions/ConnectableTypes"
+        }
+      },
+      "required": [
+        "type",
+        "name"
+      ],
+      "type": "object"
+    },
+    "ConnectableTypes": {
+      "enum": [
+        "input",
+        "event",
+        "signal"
+      ],
+      "type": "string"
+    },
+    "CreateComponentBuilder": {
+      "additionalProperties": false,
+      "properties": {
+        "child": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "EntityConnectionDef": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/definitions/ConnectableDef"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/EntityScope"
+        },
+        "stream": {
+          "$ref": "#/definitions/StreamType"
+        },
+        "to": {
+          "$ref": "#/definitions/ConnectableDef"
+        },
+        "uid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/definitions/UUIDDef"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "name",
+        "scope",
+        "to"
+      ],
+      "type": "object"
+    },
+    "EntityDef": {
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "items": {
+            "$ref": "#/definitions/ComponentDef"
+          },
+          "type": "array"
+        },
+        "connections": {
+          "items": {
+            "$ref": "#/definitions/EntityConnectionDef"
+          },
+          "type": "array"
+        },
+        "entities": {
+          "items": {
+            "$ref": "#/definitions/EntityDef"
+          },
+          "type": "array"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/definitions/EntityEventDef"
+          },
+          "type": "array"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/definitions/EntityInputDef"
+          },
+          "type": "array"
+        },
+        "resources": {
+          "items": {
+            "$ref": "#/definitions/EntityResourceDef"
+          },
+          "type": "array"
+        },
+        "signals": {
+          "items": {
+            "$ref": "#/definitions/EntitySignalDef"
+          },
+          "type": "array"
+        },
+        "uid": {
+          "type": [
+            "string",
+            "number"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "EntityEventDef": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/EventResourceData"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/EntityScope"
+        }
+      },
+      "required": [
+        "data",
+        "name"
+      ],
+      "type": "object"
+    },
+    "EntityInputDef": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/ResourceData"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/EntityScope"
+        }
+      },
+      "required": [
+        "data",
+        "name"
+      ],
+      "type": "object"
+    },
+    "EntityResourceDataDataUrl": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/EntityScope"
+        },
+        "type": {
+          "const": "resourceData",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "url"
+      ],
+      "type": "object"
+    },
+    "EntityResourceDataDefInline": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/ResourceData"
+        },
+        "id": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "runtime": {
+          "$ref": "#/definitions/Runtime"
+        },
+        "scope": {
+          "$ref": "#/definitions/EntityScope"
+        },
+        "type": {
+          "const": "inline",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data",
+        "name",
+        "type"
+      ],
+      "type": "object"
+    },
+    "EntityResourceDataDefinitionUrl": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/EntityScope"
+        },
+        "type": {
+          "const": "resourceDefinition",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "url"
+      ],
+      "type": "object"
+    },
+    "EntityResourceDataSpecUrl": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/EntityScope"
+        },
+        "type": {
+          "const": "schema",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "url"
+      ],
+      "type": "object"
+    },
+    "EntityResourceDef": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/EntityResourceDataDefInline"
+        },
+        {
+          "$ref": "#/definitions/EntityResourceDataDefinitionUrl"
+        },
+        {
+          "$ref": "#/definitions/EntityResourceDataSpecUrl"
+        },
+        {
+          "$ref": "#/definitions/EntityResourceDataDataUrl"
+        }
+      ]
+    },
+    "EntityScope": {
+      "const": "entity",
+      "type": "string"
+    },
+    "EntitySignalDef": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "type": "null"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/EntityScope"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "EventResourceData": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "object"
+        },
+        {
+          "items": {
+            "$ref": "#/definitions/ResourceData"
+          },
+          "type": "array"
+        }
+      ]
+    },
+    "HostConnectionGuard": {
+      "additionalProperties": false,
+      "properties": {
+        "engineId": {
+          "$ref": "#/definitions/UUIDDef"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        }
+      },
+      "required": [
+        "engineId"
+      ],
+      "type": "object"
+    },
+    "LogLevel": {
+      "enum": [
+        "debug",
+        "log",
+        "warn",
+        "error",
+        "silent"
+      ],
+      "type": "string"
+    },
+    "LoggerOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "allowLevelSwitch": {
+          "type": "boolean"
+        },
+        "level": {
+          "$ref": "#/definitions/LogLevel"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "withStack": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ModeTypes": {
+      "enum": [
+        "prod",
+        "dev",
+        "dev-local",
+        "dev-remote",
+        "test",
+        "staging",
+        "local",
+        "maintained"
+      ],
+      "type": "string"
+    },
+    "NamespaceDef": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "package": {
+          "type": "string"
+        },
+        "version": {
+          "$ref": "#/definitions/VersionDef"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "PathDef": {
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "$ref": "#/definitions/AssetDefinition"
+        },
+        "href": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "type": {
+          "$ref": "#/definitions/PathTypes"
+        }
+      },
+      "required": [
+        "name",
+        "href"
+      ],
+      "type": "object"
+    },
+    "PathTypes": {
+      "enum": [
+        "maintained",
+        "asset",
+        "library",
+        "module",
+        "scene",
+        "component",
+        "uiComponent",
+        "resourceData",
+        "resourceDefinition",
+        "tool",
+        "schema"
+      ],
+      "type": "string"
+    },
+    "ResourceData": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        },
+        {
+          "items": {
+            "$ref": "#/definitions/ResourceData"
+          },
+          "type": "array"
+        }
+      ]
+    },
+    "Runtime": {
+      "enum": [
+        "deno",
+        "bun",
+        "node",
+        "web",
+        "worker",
+        "react-native",
+        "android",
+        "ios",
+        "windows",
+        "linux",
+        "macos",
+        "freebsd",
+        "openbsd",
+        "netbsd",
+        "solaris",
+        "dragonfly",
+        "illumos",
+        "rhel",
+        "centos",
+        "fedora",
+        "debian",
+        "ubuntu",
+        "arch",
+        "alpine",
+        "docker",
+        "maintained",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "SceneConfigChild": {
+      "additionalProperties": false,
+      "properties": {
+        "thread": {
+          "$ref": "#/definitions/SceneConfigChildThread"
+        }
+      },
+      "type": "object"
+    },
+    "SceneConfigChildThread": {
+      "additionalProperties": false,
+      "properties": {
+        "allowTools": {
+          "type": "boolean"
+        },
+        "logger": {
+          "$ref": "#/definitions/LoggerOptions"
+        },
+        "maxEntitySize": {
+          "type": "number"
+        },
+        "mode": {
+          "$ref": "#/definitions/ModeTypes"
+        },
+        "name": {
+          "$ref": "#/definitions/ThreadNameType"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "options": {
+          "additionalProperties": false,
+          "properties": {
+            "credentials": {
+              "enum": [
+                "include",
+                "omit",
+                "same-origin"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "classic",
+                "module"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "typesafe": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "SceneConfigParent": {
+      "additionalProperties": false,
+      "properties": {
+        "allowTools": {
+          "type": "boolean"
+        },
+        "childScenes": {
+          "items": {
+            "$ref": "#/definitions/SceneDef"
+          },
+          "type": "array"
+        },
+        "clientConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "engineId": {
+              "$ref": "#/definitions/UUIDDef"
+            },
+            "host": {
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "wsUrl": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "uuid": {
+              "$ref": "#/definitions/UUIDDef"
+            }
+          },
+          "type": "object"
+        },
+        "fileExtensions": {
+          "additionalProperties": false,
+          "properties": {
+            "extension": {
+              "type": "string"
+            },
+            "modify": {
+              "additionalProperties": false,
+              "properties": {
+                "post": {
+                  "type": "string"
+                },
+                "pre": {
+                  "type": "string"
+                },
+                "replace": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "hostConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "guards": {
+              "items": {
+                "$ref": "#/definitions/HostConnectionGuard"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "intercepters": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "isHost": {
+          "type": "boolean"
+        },
+        "logger": {
+          "$ref": "#/definitions/LoggerOptions"
+        },
+        "maxEntitySize": {
+          "type": "number"
+        },
+        "minified": {
+          "type": "boolean"
+        },
+        "mode": {
+          "$ref": "#/definitions/ModeTypes"
+        },
+        "runtime": {
+          "$ref": "#/definitions/Runtime"
+        },
+        "singleThread": {
+          "type": "boolean"
+        },
+        "spec": {
+          "$ref": "#/definitions/SpecDef"
+        },
+        "thread": {
+          "$ref": "#/definitions/ThreadConfig"
+        },
+        "typesafe": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "SceneConfigUiComponent": {
+      "additionalProperties": false,
+      "properties": {
+        "framework": {
+          "$ref": "#/definitions/UiComponentFrameworksOptions"
+        }
+      },
+      "type": "object"
+    },
+    "SceneConnectionDef": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/definitions/ConnectableDef"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/SceneScope"
+        },
+        "stream": {
+          "$ref": "#/definitions/StreamType"
+        },
+        "to": {
+          "$ref": "#/definitions/ConnectableDef"
+        },
+        "uid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/definitions/UUIDDef"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "name",
+        "scope",
+        "to"
+      ],
+      "type": "object"
+    },
+    "SceneDef": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/SceneDefParent"
+        },
+        {
+          "$ref": "#/definitions/SceneDefChild"
+        },
+        {
+          "$ref": "#/definitions/SceneDefConnection"
+        },
+        {
+          "$ref": "#/definitions/SceneDefUiComponent"
+        },
+        {
+          "$ref": "#/definitions/SceneDefRoot"
+        }
+      ]
+    },
+    "SceneDefChild": {
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/BaseType"
+        },
+        "commands": {
+          "additionalProperties": false,
+          "properties": {
+            "app": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            },
+            "engine": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            },
+            "maintained": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "config": {
+          "$ref": "#/definitions/SceneConfigChild"
+        },
+        "entities": {
+          "items": {
+            "$ref": "#/definitions/EntityDef"
+          },
+          "type": "array"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/definitions/SceneEventDef"
+          },
+          "type": "array"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/definitions/SceneInputDef"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "paths": {
+          "items": {
+            "$ref": "#/definitions/PathDef"
+          },
+          "type": "array"
+        },
+        "resources": {
+          "items": {
+            "$ref": "#/definitions/SceneResourceDef"
+          },
+          "type": "array"
+        },
+        "signals": {
+          "items": {
+            "$ref": "#/definitions/SceneSignalDef"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "child",
+          "type": "string"
+        },
+        "version": {
+          "$ref": "#/definitions/VersionDef"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "version"
+      ],
+      "type": "object"
+    },
+    "SceneDefConnection": {
+      "additionalProperties": false,
+      "properties": {
+        "connections": {
+          "items": {
+            "$ref": "#/definitions/SceneConnectionDef"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "type": {
+          "const": "connections",
+          "type": "string"
+        },
+        "version": {
+          "$ref": "#/definitions/VersionDef"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "version"
+      ],
+      "type": "object"
+    },
+    "SceneDefParent": {
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/BaseType"
+        },
+        "commands": {
+          "additionalProperties": false,
+          "properties": {
+            "app": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            },
+            "engine": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            },
+            "maintained": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "config": {
+          "$ref": "#/definitions/SceneConfigParent"
+        },
+        "entities": {
+          "items": {
+            "$ref": "#/definitions/EntityDef"
+          },
+          "type": "array"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/definitions/SceneEventDef"
+          },
+          "type": "array"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/definitions/SceneInputDef"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "paths": {
+          "items": {
+            "$ref": "#/definitions/PathDef"
+          },
+          "type": "array"
+        },
+        "resources": {
+          "items": {
+            "$ref": "#/definitions/SceneResourceDef"
+          },
+          "type": "array"
+        },
+        "signals": {
+          "items": {
+            "$ref": "#/definitions/SceneSignalDef"
+          },
+          "type": "array"
+        },
+        "type": {
+          "const": "parent",
+          "type": "string"
+        },
+        "version": {
+          "$ref": "#/definitions/VersionDef"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "version"
+      ],
+      "type": "object"
+    },
+    "SceneDefRoot": {
+      "additionalProperties": false,
+      "properties": {
+        "commands": {
+          "additionalProperties": false,
+          "properties": {
+            "app": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            },
+            "engine": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            },
+            "maintained": {
+              "items": {
+                "$ref": "#/definitions/ResourceData"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "type": {
+          "const": "root",
+          "type": "string"
+        },
+        "version": {
+          "$ref": "#/definitions/VersionDef"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "version"
+      ],
+      "type": "object"
+    },
+    "SceneDefUiComponent": {
+      "additionalProperties": false,
+      "properties": {
+        "config": {
+          "$ref": "#/definitions/SceneConfigUiComponent"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "type": {
+          "const": "uiComponent",
+          "type": "string"
+        },
+        "version": {
+          "$ref": "#/definitions/VersionDef"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "version"
+      ],
+      "type": "object"
+    },
+    "SceneEventDef": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/EventResourceData"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/SceneScope"
+        }
+      },
+      "required": [
+        "data",
+        "name"
+      ],
+      "type": "object"
+    },
+    "SceneInputDef": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/ResourceData"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/SceneScope"
+        }
+      },
+      "required": [
+        "data",
+        "name"
+      ],
+      "type": "object"
+    },
+    "SceneResourceDataDataUrl": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/SceneScope"
+        },
+        "type": {
+          "const": "resourceData",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "url"
+      ],
+      "type": "object"
+    },
+    "SceneResourceDataDefInline": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/ResourceData"
+        },
+        "id": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "runtime": {
+          "$ref": "#/definitions/Runtime"
+        },
+        "scope": {
+          "$ref": "#/definitions/SceneScope"
+        },
+        "type": {
+          "const": "inline",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data",
+        "name",
+        "type"
+      ],
+      "type": "object"
+    },
+    "SceneResourceDataDefinitionUrl": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/SceneScope"
+        },
+        "type": {
+          "const": "resourceDefinition",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "url"
+      ],
+      "type": "object"
+    },
+    "SceneResourceDataSpecUrl": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/SceneScope"
+        },
+        "type": {
+          "const": "schema",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "url"
+      ],
+      "type": "object"
+    },
+    "SceneResourceDef": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/SceneResourceDataDefInline"
+        },
+        {
+          "$ref": "#/definitions/SceneResourceDataDefinitionUrl"
+        },
+        {
+          "$ref": "#/definitions/SceneResourceDataSpecUrl"
+        },
+        {
+          "$ref": "#/definitions/SceneResourceDataDataUrl"
+        }
+      ]
+    },
+    "SceneScope": {
+      "enum": [
+        "app",
+        "thread",
+        "scene"
+      ],
+      "type": "string"
+    },
+    "SceneSignalDef": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "type": "null"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "scope": {
+          "$ref": "#/definitions/SceneScope"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "SpecDef": {
+      "properties": {
+        "$schema": {
+          "const": "http://json-schema.org/draft-07/schema",
+          "type": "string"
+        }
+      },
+      "required": [
+        "$schema"
+      ],
+      "type": "object"
+    },
+    "StreamType": {
+      "enum": [
+        "read",
+        "write",
+        "sync"
+      ],
+      "type": "string"
+    },
+    "ThreadConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "allowTools": {
+          "type": "boolean"
+        },
+        "logger": {
+          "$ref": "#/definitions/LoggerOptions"
+        },
+        "maxEntitySize": {
+          "type": "number"
+        },
+        "mode": {
+          "$ref": "#/definitions/ModeTypes"
+        },
+        "name": {
+          "$ref": "#/definitions/ThreadNameType"
+        },
+        "namespace": {
+          "$ref": "#/definitions/NamespaceDef"
+        },
+        "options": {
+          "additionalProperties": false,
+          "properties": {
+            "credentials": {
+              "enum": [
+                "include",
+                "omit",
+                "same-origin"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "classic",
+                "module"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "typesafe": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "ThreadNameType": {
+      "type": "string"
+    },
+    "UUIDDef": {
+      "type": "string"
+    },
+    "UiComponentFrameworkFileEndings": {
+      "enum": [
+        ".ts",
+        ".ts.js",
+        ".js",
+        ".tsx",
+        ".jsx",
+        ".tsx.js",
+        ".jsx.js",
+        ".vue",
+        ".native",
+        ".astro",
+        ".svelte",
+        ".razor",
+        ".aspx",
+        ".hbs"
+      ],
+      "type": "string"
+    },
+    "UiComponentFrameworks": {
+      "enum": [
+        "custom",
+        "react",
+        "react.native",
+        "vue",
+        "angular",
+        "svelte",
+        "preact",
+        "lit",
+        "jquery",
+        "ember",
+        "backbone",
+        "solid",
+        "inferno",
+        "mithril",
+        "stencil"
+      ],
+      "type": "string"
+    },
+    "UiComponentFrameworksOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "endings": {
+          "$ref": "#/definitions/UiComponentFrameworkFileEndings"
+        },
+        "framework": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/UiComponentFrameworks"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "framework",
+        "endings"
+      ],
+      "type": "object"
+    },
+    "VersionDef": {
+      "type": [
+        "string"
+      ]
+    }
+  }
+}

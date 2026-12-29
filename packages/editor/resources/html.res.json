@@ -1,0 +1,10 @@
+{
+  "name": "html",
+  "namespace": {
+    "name": "html",
+    "version": "1.0.0"
+  },
+  "type": "inline",
+  "scope": "entity",
+  "data": "<div>hallo welt</div>"
+}

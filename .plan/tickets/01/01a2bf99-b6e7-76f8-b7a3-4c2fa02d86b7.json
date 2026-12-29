@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf99-b6e7-76f8-b7a3-4c2fa02d86b7",
+  "number": 6,
+  "title": "Restore editor build in isolation",
+  "kind": "task",
+  "description": "Determine which SolidJS and old UI prototypes are canonical, freeze compatible dependency versions, restore minimal local inspector before complex editor features.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "acceptance": [
+    {
+      "text": "Build reproducible from pinned inputs",
+      "met": false
+    },
+    {
+      "text": "Load a small scene in local browser and inspect real entity/component state",
+      "met": false
+    },
+    {
+      "text": "No unreviewed RPC subprocess or automatic public deployment",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T02:20:51.815Z",
+  "updatedAt": "2026-12-29T02:22:17.457Z",
+  "why": "The editor must demonstrate actual scene state before adding features."
+}

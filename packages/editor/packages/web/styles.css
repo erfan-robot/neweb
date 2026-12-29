@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@plugin "daisyui" {
+  themes: dark --default, light --preferslight;
+}
+@custom-variant dark (&:is(.dark *));
+
+@import "./src/styles/index.css";

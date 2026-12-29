@@ -1,0 +1,11 @@
+.DS_Store
+__MACOSX/
+node_modules/
+dist/
+.architecture-tool/
+.cache/
+.env
+.env.*
+*.pem
+*.key
+*.log

@@ -1,0 +1,12 @@
+{
+  "extends": "./../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "WebWorker"],
+    "moduleResolution": "bundler",
+    "composite": true,
+    "allowImportingTsExtensions": true,
+    "downlevelIteration": true,
+    "noEmit": true,
+    "module": "preserve"
+  }
+}

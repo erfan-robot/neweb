@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "number": 1,
+  "title": "Recover a small, reliable Neweb component runtime",
+  "kind": "feature",
+  "description": "Reconstruct an executable framework baseline from the owner's archive. Treat the runtime and scene format as the core hypothesis; editor and deployment are separate gates.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": null,
+  "why": "Make the useful original idea understandable and verifiable before expanding it.",
+  "acceptance": [
+    {
+      "text": "Original source preserved and archived differences documented",
+      "met": false
+    },
+    {
+      "text": "Minimal local scene boot and shutdown verified on pinned Deno",
+      "met": false
+    },
+    {
+      "text": "Public API demonstrated in a small repeatable example",
+      "met": false
+    },
+    {
+      "text": "Owner confirms intended audience and release boundary",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T02:20:51.394Z",
+  "updatedAt": "2026-12-29T02:22:34.808Z"
+}

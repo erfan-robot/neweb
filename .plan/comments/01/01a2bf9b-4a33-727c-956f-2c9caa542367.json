@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf9b-4a33-727c-956f-2c9caa542367",
+  "ticketId": "01a2bf99-b58b-7ac9-9e72-68d7cded8ec3",
+  "body": "Imported old source in isolated workspace; common credential-pattern scan clear, sample names replaced; isolated Deno maintenance config avoids dependency auto-install of old application. 3 seed structure checks green. Runtime not executed; CI/report/revision pending.",
+  "author": "Dot",
+  "createdAt": "2026-12-29T02:22:35.060Z"
+}

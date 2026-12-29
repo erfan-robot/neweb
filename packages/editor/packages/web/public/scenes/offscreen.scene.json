@@ -1,0 +1,74 @@
+{
+  "version": "1.0.0",
+  "type": "child",
+  "config": {
+    "thread": {
+      "name": "offscreen",
+      "namespace": {
+        "name": "neweb",
+        "package": "editor"
+      }
+    }
+  },
+  "name": "offscreen",
+  "namespace": {
+    "name": "neweb",
+    "package": "editor"
+  },
+  "entities": [
+    {
+      "components": [
+        {
+          "uid": "offscreen",
+          "component": {
+            "name": "offscreen",
+            "namespace": {
+              "name": "neweb.editor"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "name": "offscreen",
+      "href": "offscreen.component.ts",
+      "namespace": {
+        "name": "neweb.editor"
+      }
+    },
+    {
+      "name": "react",
+      "href": "react.library.ts",
+      "namespace": {
+        "name": "neweb.react"
+      }
+    },
+    {
+      "name": "neweb",
+      "href": "neweb.library.ts",
+      "namespace": {
+        "name": "neweb"
+      }
+    },
+    {
+      "name": "zod",
+      "href": "zod.library.ts",
+      "namespace": {
+        "name": "zod"
+      }
+    },
+    {
+      "name": "solid",
+      "href": "solid.library.ts",
+      "namespace": {
+        "name": "solid"
+      }
+    }
+  ],
+  "base": {
+    "library": "./../src/libraries/",
+    "component": "./../src/editor/"
+  }
+}

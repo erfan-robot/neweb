@@ -1,0 +1,11 @@
+{
+  "references": [
+    {
+      "path": "./../../tsconfig.json"
+    }
+  ],
+  "compilerOptions": {
+    "allowArbitraryExtensions": true,
+    "composite": true
+  }
+}

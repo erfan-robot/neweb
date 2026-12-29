@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "config": "./tsconfig.json",
+  "name": "@editor/web",
+  "exports": "./src/index.ts",
+  "compilerOptions": {
+    "lib": [
+      "deno.ns",
+      "ES2020",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "jsx": "react-jsx",
+    "jsxImportSource": "solid-js"
+  }
+}

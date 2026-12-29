@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf99-b68c-7aaa-ae3d-1bbefc49d695",
+  "number": 5,
+  "title": "Constrain trusted local execution and RPC boundaries",
+  "kind": "task",
+  "description": "Review dynamic imports, runtime capabilities, workers, HTTP/WebSocket/RPC, schema generation subprocesses and file access. No public backend deployment.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "acceptance": [
+    {
+      "text": "Document trust model and default permissions",
+      "met": false
+    },
+    {
+      "text": "Reject invalid/external paths and unauthorized RPC operations in tested boundary",
+      "met": false
+    },
+    {
+      "text": "Network server loopback-only unless explicitly configured and reviewed",
+      "met": false
+    },
+    {
+      "text": "No broad -A requirement for default example",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T02:20:51.724Z",
+  "updatedAt": "2026-12-29T02:22:17.374Z",
+  "why": "A local authoring environment must not expose untrusted code or files."
+}

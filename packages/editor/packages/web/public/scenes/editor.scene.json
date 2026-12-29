@@ -1,0 +1,57 @@
+{
+  "name": "main",
+  "namespace": {
+    "name": "neweb",
+    "package": "editor"
+  },
+  "version": "1.0.0",
+  "type": "parent",
+  "entities": [
+    {
+      "components": [
+        {
+          "component": {
+            "name": "editor",
+            "namespace": {
+              "name": "neweb.editor"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "name": "editor",
+      "href": "editor.component.ts",
+      "namespace": {
+        "name": "neweb.editor"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "name": "neweb.editor.targetId",
+      "data": "solid"
+    }
+  ],
+  "base": {
+    "component": "./../src/editor/"
+  },
+  "config": {
+    "runtime": "web",
+    "clientConfig": {
+      "host": {
+        "url": "http://127.0.0.1:8000",
+        "wsUrl": "ws://127.0.0.1:8001"
+      }
+    },
+    "logger": {
+      "level": "debug",
+      "withStack": false,
+      "allowLevelSwitch": true
+    },
+    "singleThread": false,
+    "isHost": false
+  }
+}

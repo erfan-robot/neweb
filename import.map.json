@@ -1,0 +1,26 @@
+{
+  "imports": {
+    "@neweb/api": "./packages/engine/packages/api/index.ts",
+    "@neweb/def": "./packages/engine/packages/def/index.ts",
+    "@neweb/editor": "./packages/editor/index.ts",
+    "@neweb/libraries": "./packages/libraries/index.ts",
+    "@neweb": "./packages/engine/packages/core/index.ts",
+    "@neweb/runtime": "./packages/engine/packages/core/neweb.ts",
+    "zod": "https://esm.sh/zod/v4"
+  },
+  "scopes": {
+    "./packages/editor/packages/web/": {
+      "~/": "./packages/editor/packages/web/src/",
+      "@/": "./packages/editor/packages/web/src/",
+      "@app/ui/": "./packages/editor/packages/web/src/components/app/",
+      "@editor/ui/": "./packages/editor/packages/web/src/components/editor/",
+      "@app/": "./packages/editor/packages/web/src/app/",
+      "@neweb/libraries": "./packages/libraries/dist/",
+      "@editor/": "./packages/editor/packages/web/src/editor/",
+      "@neweb/def": "./packages/engine/packages/def/index.ts",
+      "@neweb/api": "./packages/engine/packages/api/index.ts",
+      "@neweb": "./packages/engine/packages/core/index.ts",
+      "@neweb/runtime": "./packages/engine/packages/core/index.ts"
+    }
+  }
+}

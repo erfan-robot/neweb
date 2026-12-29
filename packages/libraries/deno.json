@@ -1,0 +1,12 @@
+{
+  "name": "@neweb/libraries",
+  "version": "0.8.9",
+  "config": "./tsconfig.json",
+  "exports": "./index.ts",
+  "lib": [
+    "deno.ns",
+    "ES2020",
+    "DOM",
+    "DOM.Iterable"
+  ]
+}

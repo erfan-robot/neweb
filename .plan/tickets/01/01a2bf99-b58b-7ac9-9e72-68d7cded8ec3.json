@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf99-b58b-7ac9-9e72-68d7cded8ec3",
+  "number": 2,
+  "title": "Seed source, tooling and recovery plan",
+  "kind": "task",
+  "description": "Import screened source with demonstration names anonymized, no private paths or credentials. Preserve historical dependencies and legacy editor; add isolated Plantool and architecture analysis commands.",
+  "status": "in_progress",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "acceptance": [
+    {
+      "text": "Sanitized source and plan tracked in Git",
+      "met": false
+    },
+    {
+      "text": "Native Plantool validates and dependency-light seed checks pass",
+      "met": true
+    },
+    {
+      "text": "Architecture and advisory quality reports are generated against the committed tree",
+      "met": false
+    },
+    {
+      "text": "Public repository revision verified",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T02:20:51.466Z",
+  "updatedAt": "2026-12-29T02:22:34.990Z",
+  "why": "Create a reproducible and privacy-screened starting point.",
+  "assignee": {
+    "agent": "Dot",
+    "claimedAt": "2026-12-29T02:22:34.898Z",
+    "expiresAt": "2026-12-29T03:22:34.898Z"
+  }
+}

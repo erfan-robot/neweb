@@ -1,0 +1,15 @@
+{
+  "config": "./tsconfig.json",
+  "nodeModulesDir": "auto",
+  "workspace": [
+    "./playground",
+    "./packages/engine",
+    "./packages/editor",
+    "./packages/editor/scripts",
+    "./packages/libraries",
+    "./packages/editor/packages/core",
+    "./packages/editor/packages/deno",
+    "./packages/editor/packages/web"
+  ],
+  "importMap": "./import.map.json"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2bf99-b63e-71ba-a629-4271ed2096ec",
+  "number": 4,
+  "title": "Verify component, input and resource lifecycle",
+  "kind": "task",
+  "description": "Test scopes, component lookup, path resolution, resource loading, lifecycle; fix reproducible correctness issues before adding API features.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "acceptance": [
+    {
+      "text": "Two independent runtime instances do not leak component bindings",
+      "met": false
+    },
+    {
+      "text": "Input precedence and lifecycle order have executable tests",
+      "met": false
+    },
+    {
+      "text": "Invalid scene or component paths fail explicitly without partial resource leakage",
+      "met": false
+    }
+  ],
+  "createdBy": "Dot",
+  "createdAt": "2026-12-29T02:20:51.646Z",
+  "updatedAt": "2026-12-29T02:22:17.299Z",
+  "why": "Reliable composition requires independent instances and predictable scoped state."
+}
