@@ -26,6 +26,7 @@ import type {
   SceneConfigParent,
   SceneDefParent,
   SerializedComponentInfo,
+  WorkerStopEvent,
 } from "./../index.d.ts";
 import { NewebCommunicationResult } from "./../index.ts";
 import { isEngineId, isMethodSelector } from "../thread/event.type.ts";
@@ -102,6 +103,9 @@ export class NewebCommunication implements NewebObject {
   private registeredHostMethods: Set<MethodSelector> = new Set();
   private unregisteredMethodItems: Set<SerializedMethod> = new Set();
 
+  private readonly pendingTargets = new Map<NewebCommunicationResult, string>();
+  private readonly workerStopListeners = new Set<(event: WorkerStopEvent) => void>();
+
   private readonly knownThreads: Map<string, UUIDDef> = new Map();
   private readonly threadScenes: Map<string, SceneDef> = new Map();
   private readonly contextManager: NewebContextManager;
@@ -164,6 +168,14 @@ export class NewebCommunication implements NewebObject {
 
   public emitThreadMessage<T extends NewebEventActionType>(event: ThreadEvent): void {
     const message = event.data as NewebMessage<T>;
+    if (message.command.action === "workerStopped") {
+      // Only the owning manager delivers native lifecycle events. Never
+      // process these via the HTTP/socket router or a locally emitted command.
+      if (message.from === this.threadManagerId && message.to === this.engineId) {
+        this.onWorkerStop((message as NewebMessage<"workerStopped">).command.stop);
+      }
+      return;
+    }
     // Incoming requests that are local or directly routed to a worker do not own an
     // outgoing result slot. Allocate an independent root correlation for a network bridge.
     if (message.command.action === "result" || this.isWorker || message.to===this.engineId ||
@@ -174,11 +186,54 @@ export class NewebCommunication implements NewebObject {
     if (message.sync===undefined) return;
     const sync=message.sync;
     const action=message.command.action;
-    if (action === "result") return;
+    if (action === "result" || action === "workerStopped") return;
     const request=this.emit({...message,from:this.engineId,sync:undefined});
     if (!request) return;
     void request.onComplete().then(value=>this.router({from:this.engineId,to:message.from,sync,
       command:{action:"result",resultAction:action,data:value.data,errors:value.error}}));
+  }
+
+  subscribeWorkerStop(listener: (event: WorkerStopEvent) => void): () => void {
+    this.workerStopListeners.add(listener);
+    return () => { this.workerStopListeners.delete(listener); };
+  }
+
+  private onWorkerStop(event: WorkerStopEvent): void {
+    const {threadId,threadName,reason} = event;
+    if (!isEngineId(threadId) || typeof threadName !== "string" ||
+        !["error","messageerror","requested"].includes(reason)) return;
+    if (!this.isWorker && this.knownThreads.get(threadName) !== threadId) return;
+    this.knownThreads.delete(threadName);
+    this.threads.delete(threadId);
+    this.threads.delete(threadName);
+    this.rpcFactory.removeRemoteWorker(threadId);
+    for (const [sync, result] of this.results) {
+      const target = this.pendingTargets.get(result);
+      if (target !== threadId && target !== threadName) continue;
+      this.results.delete(sync);
+      this.pendingTargets.delete(result);
+      result.errors = [`worker stopped (${reason}): ${threadName}`];
+      result.stage = "failed";
+    }
+    const notice = Object.freeze({threadId,threadName,reason});
+    for (const listener of [...this.workerStopListeners]) {
+      try { listener(notice); }
+      catch (error) { this.logger.warn("worker stop listener failed", error); }
+    }
+  }
+
+  async destroyOwnedWorkers(): Promise<void> {
+    if (this.isWorker || !this.workerFactory.hasWorker) return;
+    const result = this.emit({from:this.engineId,to:this.threadManagerId,command:{action:"destroyAll"}});
+    if (!result) return;
+    // The manager may already have silently exited. Never strand application
+    // shutdown waiting for a notification the native runtime cannot deliver.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([result.onComplete(), new Promise<void>(resolve => {
+        timer = setTimeout(resolve, Math.min(this.config.requestTimeoutMs, 1000));
+      })]);
+    } finally { if (timer !== undefined) clearTimeout(timer); }
   }
 
   public close(): void {
@@ -187,6 +242,11 @@ export class NewebCommunication implements NewebObject {
       result.stage="failed";
     }
     this.results.clear();
+    this.pendingTargets.clear();
+    this.workerStopListeners.clear();
+    for (const threadId of this.knownThreads.values()) this.rpcFactory.removeRemoteWorker(threadId);
+    this.knownThreads.clear();
+    this.threads.clear();
   }
 
   public updateHostMethods(): void {
@@ -227,6 +287,7 @@ export class NewebCommunication implements NewebObject {
     const sync = message.sync ?? this.contextManager.generateRandomId("uuid");
     message.sync = sync;
     const existing = this.results.get(sync);
+    if (message.command.action === "workerStopped") return;
     if (message.command.action === "result") {
       this.router(message);
       return existing;
@@ -237,6 +298,11 @@ export class NewebCommunication implements NewebObject {
     }
     const result = this.resultFactory(sync, message.command.action);
     this.results.set(sync, result);
+    const target = message.command.action === "createThread"
+      ? (message as NewebMessage<"createThread">).command.threadId
+      : this.knownThreads.get(message.to) ?? message.to;
+    this.pendingTargets.set(result, target);
+    void result.onComplete().then(() => { this.pendingTargets.delete(result); });
     result.startTimeout(this.config.requestTimeoutMs,()=>{if(this.results.get(sync)===result)this.results.delete(sync);});
     try {
       this.router(message);
@@ -249,6 +315,7 @@ export class NewebCommunication implements NewebObject {
   }
 
   public router<T extends NewebEventActionType>(message: NewebMessage<T>) {
+    if (message.command.action === "workerStopped") return;
     const to = message.to;
     if (to === this.threadName || to === this.engineId) {
       this.logger.debug(`Routing message to self ${this.engineId}`, message);
@@ -351,7 +418,9 @@ export class NewebCommunication implements NewebObject {
       if (!result) return false;
       await result.onComplete();
       if (result.state === "failed") {
-        this.knownThreads.delete(threadName);
+        // A stop subscriber can synchronously start a replacement worker before
+        // this old create result continues. Never remove that new alias.
+        if (this.knownThreads.get(threadName) === threadId) this.knownThreads.delete(threadName);
         this.threads.delete(threadId);
         return false;
       }

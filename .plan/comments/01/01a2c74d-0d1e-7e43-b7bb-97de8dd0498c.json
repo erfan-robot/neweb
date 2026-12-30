@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c74d-0d1e-7e43-b7bb-97de8dd0498c",
+  "ticketId": "01a2c74b-708d-7006-9ef5-15833daa9d49",
+  "body": "Two new actual Deno Worker regressions pass alongside all 38 previous runtime cases. Observed error fails pending name/UUID addressed RPC, surviving sibling usable, same-name remount new identity, owned request and shutdown exactly once, listener unsubscribe and throwing listener isolated. Strict release, playground, seed, import-map, contracts and boundary gates green. Browser and editor proof remain to run on a working browser; silent close fallback is timeout. Independent review pending.",
+  "author": "Local review",
+  "createdAt": "2026-12-30T14:14:05.342Z"
+}

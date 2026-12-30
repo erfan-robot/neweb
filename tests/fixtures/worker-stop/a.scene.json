@@ -1,0 +1,1 @@
+{"version":"1.0.0","type":"child","name":"stopa","config":{"thread":{"name":"stop-a"}},"paths":[{"name":"stopchild","href":"child.component.ts"},{"name":"stopaunique","href":"a.component.ts"}],"entities":[{"components":[{"component":"stopchild::default"},{"component":"stopaunique::default"}]}]}

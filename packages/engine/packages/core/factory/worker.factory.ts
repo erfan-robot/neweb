@@ -62,7 +62,9 @@ export class NewebWorkerFactory implements NewebObject {
 
   async destroy() {
     if (this.worker) {
+      this.workerConnection.clearProvider();
       this.worker.terminate();
+      this.worker = undefined;
     }
   }
 }

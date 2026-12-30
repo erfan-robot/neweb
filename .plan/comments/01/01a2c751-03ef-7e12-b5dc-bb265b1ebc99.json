@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c751-03ef-7e12-b5dc-bb265b1ebc99",
+  "ticketId": "01a2c74b-708d-7006-9ef5-15833daa9d49",
+  "body": "Independent review corrections: native child message now checks envelope/address/command before routing; failed create continuation only removes its exact old alias. Actual malformed native postMessage fixture, sibling pending target crash, default RPC rebinding and explicit old UUID non-rebinding all pass in expanded native lifecycle suite. Pre-ACK subscriber remount race is guarded by exact old identity comparison; no artificial timing fixture. Browser pending independent review.",
+  "author": "Local review",
+  "createdAt": "2026-12-30T14:18:25.135Z"
+}
