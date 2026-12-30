@@ -28,6 +28,7 @@ import type {
   SerializedComponentInfo,
 } from "./../index.d.ts";
 import { NewebCommunicationResult } from "./../index.ts";
+import { isEngineId, isMethodSelector } from "../thread/event.type.ts";
 
 export class NewebCommunication implements NewebObject {
   public static objectName: string = "NewebCommunication";
@@ -48,8 +49,8 @@ export class NewebCommunication implements NewebObject {
     return this.rpcFactory.remoteMethods;
   }
 
-  public readonly resultFactory = (sync: NewebEventSync): NewebCommunicationResult => {
-    return new NewebCommunicationResult(sync);
+  public readonly resultFactory = (sync: NewebEventSync, action?: NewebEventResultAction): NewebCommunicationResult => {
+    return new NewebCommunicationResult(sync, action);
   }
 
   get httpConnection() {
@@ -60,17 +61,32 @@ export class NewebCommunication implements NewebObject {
     return this.serverClientCommunication.websocketConnection;
   }
 
-  public httpEmitter: (request: Request) => Promise<Response>;
-  public addWebSocket: (websocket: WebSocket, engineId: UUIDDef) => void;
+  public httpEmitter: ((request: Request) => Promise<Response>) | undefined;
+  public addWebSocket: ((websocket: WebSocket, engineId: UUIDDef) => void) | undefined;
 
   public connected: boolean = false;
   public isWorker: boolean;
   public engineId: UUIDDef;
   public threadName: string;
   public workerConnection: NewebWorkerConnection | undefined;
-  public serverClientCommunication: NewebServerClientCommunication;
-  public sceneFactory: NewebSceneFactory;
-  public pathFactory: NewebPathFactory;
+  private _serverClientCommunication: NewebServerClientCommunication | undefined;
+  get serverClientCommunication(): NewebServerClientCommunication {
+    if (!this._serverClientCommunication) throw new Error("serverClientCommunication has not been attached");
+    return this._serverClientCommunication;
+  }
+  set serverClientCommunication(value: NewebServerClientCommunication) { this._serverClientCommunication = value; }
+  private _sceneFactory: NewebSceneFactory | undefined;
+  get sceneFactory(): NewebSceneFactory {
+    if (!this._sceneFactory) throw new Error("sceneFactory has not been attached");
+    return this._sceneFactory;
+  }
+  set sceneFactory(value: NewebSceneFactory) { this._sceneFactory = value; }
+  private _pathFactory: NewebPathFactory | undefined;
+  get pathFactory(): NewebPathFactory {
+    if (!this._pathFactory) throw new Error("pathFactory has not been attached");
+    return this._pathFactory;
+  }
+  set pathFactory(value: NewebPathFactory) { this._pathFactory = value; }
   public threadManagerId: UUIDDef;
   public app: NewebApp;
 
@@ -79,9 +95,9 @@ export class NewebCommunication implements NewebObject {
   public readonly id: number = 0;
 
   private connection: NewebWorkerConnection;
-  private singleThreaded: boolean;
+  private singleThreaded: boolean = false;
   private mode: SceneConfigParent["mode"] = "prod";
-  private config: NewebConfig | undefined;
+  private config: NewebConfig;
   private hostMethodsEmitted = false;
   private registeredHostMethods: Set<MethodSelector> = new Set();
   private unregisteredMethodItems: Set<SerializedMethod> = new Set();
@@ -107,6 +123,8 @@ export class NewebCommunication implements NewebObject {
     this.rpcFactory = rpcFactory;
     this.engineId = this.contextManager.engineId;
     this.threadName = this.contextManager.threadName;
+    this.config = config;
+    this.singleThreaded = config.singleThreaded;
     this.app = this.contextManager.app;
     this.isWorker = this.contextManager.isWorker;
     this.logger = this.contextManager.getLogger(this);
@@ -116,6 +134,8 @@ export class NewebCommunication implements NewebObject {
 
   public updateConfig(config: NewebConfig) {
     if (this.isWorker) {
+      this.serverClientCommunication.isHost=config.isHost;
+      this.serverClientCommunication.isClient=!config.isHost;
       if (!config.isHost && config.options?.worker) {
         this.serverClientCommunication.clientId = config.options.worker.clientId;
       }
@@ -132,9 +152,8 @@ export class NewebCommunication implements NewebObject {
     this.singleThreaded = config.singleThreaded;
     this.serverClientCommunication.hostUrl = config.hostUrl;
     this.serverClientCommunication.hostWsUrl = config.hostWsUrl;
-    if (this.mode === "prod" || this.mode === "staging") {
-      this.serverClientCommunication.guardActive = true;
-    }
+    this.serverClientCommunication.guardActive = this.mode === "prod" || this.mode === "staging";
+    if (config.isHost) this.serverClientCommunication.configureGuard(config);
     if (config.isHost && !this.serverClientCommunication.isHost) {
       this.serverClientCommunication.mode = "host";
     }
@@ -144,16 +163,38 @@ export class NewebCommunication implements NewebObject {
   }
 
   public emitThreadMessage<T extends NewebEventActionType>(event: ThreadEvent): void {
-    this.emit(event.data as NewebMessage<T>);
+    const message = event.data as NewebMessage<T>;
+    // Incoming requests that are local or directly routed to a worker do not own an
+    // outgoing result slot. Allocate an independent root correlation for a network bridge.
+    if (message.command.action === "result" || this.isWorker || message.to===this.engineId ||
+      message.to===this.threadName || this.threads.has(message.to) || this.knownThreads.has(message.to)) {
+      this.router(message);
+      return;
+    }
+    if (message.sync===undefined) return;
+    const sync=message.sync;
+    const action=message.command.action;
+    if (action === "result") return;
+    const request=this.emit({...message,from:this.engineId,sync:undefined});
+    if (!request) return;
+    void request.onComplete().then(value=>this.router({from:this.engineId,to:message.from,sync,
+      command:{action:"result",resultAction:action,data:value.data,errors:value.error}}));
+  }
+
+  public close(): void {
+    for (const result of this.results.values()) {
+      result.errors=["engine shutdown"];
+      result.stage="failed";
+    }
+    this.results.clear();
   }
 
   public updateHostMethods(): void {
     let needToEmit = false
-    let remoteMethodMap: RemoteConnection["methods"] = this.createUpdateMethodsMap();
+    const remoteMethodMap = this.createUpdateMethodsMap();
 
-    needToEmit = !!remoteMethodMap;
-    if (!needToEmit) return;
-    needToEmit = !this.isWorker && !this.singleThreaded && this.workerFactory.hasWorker && !!this.threadManagerId;
+    if (!remoteMethodMap) return;
+    needToEmit = this.isWorker || (!this.singleThreaded && this.workerFactory.hasWorker && !!this.threadManagerId);
     if (!needToEmit) {
       return;
     }
@@ -173,33 +214,39 @@ export class NewebCommunication implements NewebObject {
         }
       }
     });
-    result.onComplete().then(() => {
-      this.unregisteredMethodItems.clear();
+    result?.onComplete().then(() => {
+      if (result.state === "completed") {
+        for (const meta of this.unregisteredMethodItems) this.registeredHostMethods.add(meta.selector);
+        this.unregisteredMethodItems.clear();
+      }
     });
   }
 
   public emit<T extends NewebEventActionType>(message: NewebMessage<T>): NewebCommunicationResult | undefined {
-    this.logger.debug(`Emitting message`, message);
-    let sync = message.sync;
-    if (!sync) {
-      message.sync = this.contextManager.generateRandomId("uuid");
-      sync = message.sync;
+    this.logger.debug("Emitting message", message);
+    const sync = message.sync ?? this.contextManager.generateRandomId("uuid");
+    message.sync = sync;
+    const existing = this.results.get(sync);
+    if (message.command.action === "result") {
+      this.router(message);
+      return existing;
     }
-    let result = this.results.get(sync);
-    if (result && result.stage === "processing") {
-      return result;
+    if (existing?.state === "processing") {
+      const duplicate=this.resultFactory(sync,message.command.action);
+      duplicate.errors=["duplicate pending correlation ID"];duplicate.stage="failed";return duplicate;
     }
-    if (!result) {
-      result = this.resultFactory(message.sync);
-      if (message.command.action !== "result") {
-        result.resultAction = message.command.action;
-      }
-    }
+    const result = this.resultFactory(sync, message.command.action);
     this.results.set(sync, result);
-    this.router(message);
+    result.startTimeout(this.config.requestTimeoutMs,()=>{if(this.results.get(sync)===result)this.results.delete(sync);});
+    try {
+      this.router(message);
+    } catch (error) {
+      result.errors = [String(error)];
+      result.stage = "failed";
+      this.results.delete(sync);
+    }
     return result;
   }
-
 
   public router<T extends NewebEventActionType>(message: NewebMessage<T>) {
     const to = message.to;
@@ -207,61 +254,73 @@ export class NewebCommunication implements NewebObject {
       this.logger.debug(`Routing message to self ${this.engineId}`, message);
       return this.onMessage(message);
     }
-    if (this.threads.has(to)) {
+    if (this.isWorker) {
+      this.connection.dispatchEvent(message);
+      return;
+    }
+    if (this.threads.has(to) || this.knownThreads.has(to)) {
       this.logger.debug(`Routing message to thread`, message);
       if (this.singleThreaded) {
         return this.onMessage(message);
       }
-      return this.connection.dispatchEvent(message);
+      this.connection.dispatchEvent(message);
+      return;
     }
     const result = this.serverClientCommunication.router(message);
     if (result) return;
     this.logger.warn(`No thread found for message`, message);
-    if (this.results.has(message.sync)) {
-      const result = this.results.get(message.sync);
+    const sync = message.sync;
+    if (sync !== undefined) {
+      const result = this.results.get(sync);
       if (result) {
-        result.errors = result.errors ? [...result.errors, "thread not found"] : ["thread not found"];
+        result.errors = [...(result.errors ?? []), "thread not found"];
         result.stage = "failed";
+        this.results.delete(sync);
       }
-      this.results.delete(message.sync);
     }
   }
 
   public async loadSceneInThread(path: NewebPath, sceneDef: SceneDef) {
     const threadName = (sceneDef as SceneDefParent).config?.thread?.name;
-    if (!threadName) return;
+    if (!threadName) return false;
     if (threadName !== this.threadName) {
       if (this.singleThreaded || this.isWorker) {
-        this.loadSingleThreaded(path, sceneDef, threadName);
+        return await this.loadSingleThreaded(path, sceneDef, threadName);
       } else {
-        await this.loadMultiThreaded(path, threadName);
+        return await this.loadMultiThreaded(path, threadName);
       }
     }
+    return await this.sceneFactory.buildSceneDef(path, sceneDef, true);
   }
 
   private createUpdateMethodsMap(): RemoteConnection["methods"] | undefined {
     let remoteMethodMap: RemoteConnection["methods"] = {};
     remoteMethodMap[this.engineId] = {};
-    for (const [method, methodMeta] of Object.entries(this.rpcFactory.hostMethods)) {
-      if (this.registeredHostMethods.has(method as MethodSelector)) continue;
-      this.unregisteredMethodItems.add(methodMeta as SerializedMethod);
-      remoteMethodMap[this.engineId][method] = methodMeta;
+    for (const methodMeta of Object.values(this.rpcFactory.hostMethods)) {
+      if (this.registeredHostMethods.has(methodMeta.selector)) continue;
+      this.unregisteredMethodItems.add(methodMeta);
+      remoteMethodMap[this.engineId][methodMeta.selector] = methodMeta;
     }
     return this.unregisteredMethodItems.size > 0 ? remoteMethodMap : undefined;
   }
 
   private onUpdateRemote(message: NewebMessage<"updateRemote">) {
-    this.logger.debug("onUpdateRemote", message);
-    /* for (const [engineId, methodMeta] of Object.entries(methods)) {
-      if (engineId === this.engineId) continue;
-      //this.rpcFactory.registerRemoteMethod(engineId, methodMeta);
-    } */
+    for (const [engineId, methods] of Object.entries(message.command.remote.methods)) {
+      if (!isEngineId(engineId) || engineId === this.engineId) continue;
+      this.rpcFactory.remoteMethods[engineId] = {...this.rpcFactory.remoteMethods[engineId], ...methods};
+      for (const [selector, metadata] of Object.entries(methods)) {
+        if (isMethodSelector(selector)) this.rpcFactory.registerRemoteMethod(engineId,selector,metadata);
+      }
+    }
+    if (message.sync !== undefined) this.router(this.createMessageResult("updateRemote",message,message.from));
   }
 
-  private loadSingleThreaded(path: NewebPath, sceneDef: SceneDef, threadName: string) {
-    if (this.threadScenes.has(threadName)) return;
-    this.threadScenes.set(threadName, sceneDef);
-    this.sceneFactory.buildSceneDef(path, sceneDef, true);
+  private async loadSingleThreaded(path: NewebPath, sceneDef: SceneDef, threadName: string): Promise<boolean> {
+    const key = threadName + ":" + path.resourceUrl.href;
+    if (this.threadScenes.has(key)) return true;
+    const loaded = await this.sceneFactory.buildSceneDef(path, sceneDef, true);
+    if (loaded) this.threadScenes.set(key, sceneDef);
+    return loaded;
   }
 
   private async loadMultiThreaded(path: NewebPath, threadName: string) {
@@ -274,9 +333,9 @@ export class NewebCommunication implements NewebObject {
       this.threads.add(threadId);
     }
     if (!this.workerFactory.hasWorker) {
-      await this.buildThreadManager(this.threadManagerId);
+      if (!await this.buildThreadManager(this.threadManagerId)) return false;
     }
-    let result: NewebCommunicationResult;
+    let result: NewebCommunicationResult | undefined;
     if (createThread) {
       result = this.emit<"createThread">({
         from: this.engineId,
@@ -288,8 +347,14 @@ export class NewebCommunication implements NewebObject {
         },
       });
     }
-    if (result) {
+    if (createThread) {
+      if (!result) return false;
       await result.onComplete();
+      if (result.state === "failed") {
+        this.knownThreads.delete(threadName);
+        this.threads.delete(threadId);
+        return false;
+      }
     }
     result = this.emit<"loadSceneFromUrl">({
       from: this.engineId,
@@ -299,15 +364,19 @@ export class NewebCommunication implements NewebObject {
         sceneUrl: path.resourceUrl.href
       }
     });
+    if (!result) return false;
     await result.onComplete();
     if (result.state === "failed") {
       this.logger.warn("Scene loaded failed", result.errors);
-    } else {
-      this.logger.debug("Scene loaded successfully", result.data);
+      return false;
     }
+    this.logger.debug("Scene loaded successfully", result.data);
+    return true;
   }
 
   private async buildThreadManager(threadEngineId: UUIDDef): Promise<NewebWorkerConnection | undefined> {
+    if (this.serverClientCommunication.hostWsUrl && !await this.websocketConnection.whenReady()) return;
+    if (!this.serverClientCommunication.hostWsUrl && this.serverClientCommunication.hostUrl && !await this.httpConnection.whenReady()) return;
     this.connection = await this.workerFactory.build();
     let methods = this.createUpdateMethodsMap() ?? {};
     if (!this.hostMethodsEmitted) {
@@ -315,7 +384,7 @@ export class NewebCommunication implements NewebObject {
       this.hostMethodsEmitted = true;
     }
     const event: NewebMessage<"createThreadManager"> = {
-      from: this.contextManager.engineId,
+      from: this.engineId,
       to: this.workerFactory.threadManagerName,
       command: {
         action: "createThreadManager",
@@ -333,7 +402,8 @@ export class NewebCommunication implements NewebObject {
     this.unregisteredMethodItems.clear();
     this.threads.add(threadEngineId);
     this.threads.add(this.workerFactory.threadManagerName);
-    let result = this.emit(event);
+    const result = this.emit(event);
+    if (!result) return;
     await result.onComplete();
     this.logger.debug("ThreadManager Worker created", result);
     if (result.state === "failed") {
@@ -351,7 +421,7 @@ export class NewebCommunication implements NewebObject {
         command: {
           action: "updateRemote",
           remote: {
-            methods: this.createUpdateMethodsMap(),
+            methods: this.createUpdateMethodsMap() ?? {},
             components: {},
           },
         },
@@ -367,12 +437,13 @@ export class NewebCommunication implements NewebObject {
     switch (action) {
       case "result":
         const sync = message.sync;
+        if (sync === undefined) break;
         const resultListener = this.results.get(sync);
-        if (resultListener) {
+        if (resultListener && resultListener.resultAction === (command as WorkerEventMap["result"]).resultAction) {
           this.results.delete(sync);
           resultListener.errors = (command as WorkerEventMap["result"]).errors;
           resultListener.data = (command as WorkerEventMap["result"]).data;
-          resultListener.stage = "completed";
+          resultListener.stage = resultListener.errors?.length ? "failed" : "completed";
         }
         break;
       case "callMethod": {
@@ -399,8 +470,8 @@ export class NewebCommunication implements NewebObject {
     const sceneUrl = message.command.sceneUrl;
     if (!sceneUrl) {
       this.logger.warn("loadSceneFromUrl: missing URL", message);
-      if (message.sync) {
-        const result = this.createMessageResult("loadSceneFromUrl", message, message.from, ["Missing scene URL"]);
+      if (message.sync !== undefined) {
+        const result = this.createMessageResult("loadSceneFromUrl", message, message.from, undefined, ["Missing scene URL"]);
         return this.router(result);
       }
       return;
@@ -411,14 +482,14 @@ export class NewebCommunication implements NewebObject {
       const path = this.pathFactory.buildRoot(url);
       if (this.isWorker) {
         sceneDef = await path.load<SceneDef>();
-        if ((sceneDef as SceneDefParent).config.thread.name !== this.threadName) {
+        if ((sceneDef as SceneDefParent | undefined)?.config?.thread?.name !== this.threadName) {
           sceneDef = undefined;
         }
       }
       if (!sceneDef) {
         this.logger.warn("loadSceneFromUrl: scene not found", message);
-        if (message.sync) {
-          const result = this.createMessageResult("loadSceneFromUrl", message, message.from, ["Scene not found"]);
+        if (message.sync !== undefined) {
+          const result = this.createMessageResult("loadSceneFromUrl", message, message.from, undefined, ["Scene not found"]);
           return this.router(result);
         }
         return;
@@ -426,42 +497,39 @@ export class NewebCommunication implements NewebObject {
       const loaded = await this.sceneFactory.buildSceneDef(path, sceneDef);
       if (!loaded) {
         this.logger.warn("loadSceneFromUrl: failed to build scene", message);
-        if (message.sync) {
-          const result = this.createMessageResult("loadSceneFromUrl", message, message.from, ["Failed to build scene"]);
+        if (message.sync !== undefined) {
+          const result = this.createMessageResult("loadSceneFromUrl", message, message.from, undefined, ["Failed to build scene"]);
           return this.router(result);
         }
         return;
       }
-      if (message.sync) {
+      if (message.sync !== undefined) {
         const result = this.createMessageResult("loadSceneFromUrl", message, message.from);
         return this.router(result);
       }
     } catch (error) {
       this.logger.error("loadSceneFromUrl: error loading scene", error);
-      if (message.sync) {
-        const result = this.createMessageResult("loadSceneFromUrl", message, message.from, ["Error loading scene"]);
+      if (message.sync !== undefined) {
+        const result = this.createMessageResult("loadSceneFromUrl", message, message.from, undefined, ["Error loading scene"]);
         return this.router(result);
       }
     }
   }
 
   private async callMethod(message: NewebMessage<"callMethod">) {
-    if (message.sync) {
+    if (message.sync !== undefined) {
       const method = this.rpcFactory.getMethod(message.command.method, { local: true });
       if (!method) {
-        const result = this.createMessageResult("callMethod", message, message.from, ["Method not found"]);
+        const result = this.createMessageResult("callMethod", message, message.from, undefined, ["Method not found"]);
         this.router(result);
         return;
       }
-      let data = undefined;
-      if (method.isAsync) {
-        const response = await method.call(message.command.params);
-        data = response;
-      } else {
-        data = method.callSync(message.command.params);
+      try {
+        const data = await method.call(message.command.params);
+        this.router(this.createMessageResult("callMethod", message, message.from, data));
+      } catch (error) {
+        this.router(this.createMessageResult("callMethod", message, message.from, undefined, [String(error)]));
       }
-      const result = this.createMessageResult("callMethod", message, message.from, data);
-      this.router(result);
     }
   }
 
@@ -472,6 +540,7 @@ export class NewebCommunication implements NewebObject {
     data?: unknown,
     errors?: string[]
   ): CreateNewebResult<T> {
+    if (message.sync === undefined) throw new Error("Missing correlation ID");
     const result: CreateNewebResult<T> = {
       from: this.engineId,
       to,

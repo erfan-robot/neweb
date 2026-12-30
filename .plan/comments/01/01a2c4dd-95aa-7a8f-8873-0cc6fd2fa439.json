@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c4dd-95aa-7a8f-8873-0cc6fd2fa439",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Verified round 2 UID/metadata block: 125 -> 104 strict, 21 fixed/0 new, same 104-module closure. UID lookup previously returned caller instead of placeholder, lost waiters, and metadata/readiness were premature. Frozen actual two-waiter scene fails before and candidate verifies both waiters receive actual UID=0 target, version and async initialization, each exactly once. Optional placeholder state explicit; actual metadata populated, ready hooks awaited, shared dictionary wired. All prior 14 named tests green (15 total) and scoped bootstrap passes. Full ticket still todo; 104 strict errors remain. No cross-thread delivery claim.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T02:53:05.834Z"
+}

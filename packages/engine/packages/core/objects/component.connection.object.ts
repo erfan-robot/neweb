@@ -92,6 +92,7 @@ export class NewebComponentConnection implements NewebObject {
       const api = await this.componentLoader.loadComponentFromUrl(
         this.path.resourceUrl
       );
+      if (!api) return;
       const componentRuntime = api.runtime;
       if (componentRuntime) {
         this._isRightRuntime = componentRuntime === this.contextManager.runtime;
@@ -103,7 +104,7 @@ export class NewebComponentConnection implements NewebObject {
       this._mainComponentName = api.mainComponent.config.name;
       if (api.methods.size > 0) {
         this._methods = new Set(api.methods);
-        api.methods.clear();
+
       }
     } catch (e) {
       this.logger.warn("could not load Component from connection", e);
@@ -113,7 +114,7 @@ export class NewebComponentConnection implements NewebObject {
   }
 
   createInfo(name: string): ComponentInfo {
-    if (!this._componentApi) return;
+    if (!this._componentApi) throw new Error("Component API has not been loaded");
     const api = this._componentApi;
     let info = this.componentInfoMap.get(name);
     if (info) return info;
@@ -122,8 +123,11 @@ export class NewebComponentConnection implements NewebObject {
       this._mainComponentName = this.contextManager.nameFromNamespace(config.name, config.namespace, "component");
     }
     if (config.name !== name) {
-      config = api.configs.get(name);
-      component = api.childComponents.get(name);
+      const childConfig = api.configs.get(name);
+      const child = api.childComponents.get(name);
+      if (!childConfig || !child) throw new Error(`Unknown child component: ${name}`);
+      config = childConfig;
+      component = child;
     }
     if (!component) {
       this.logger.warn(
@@ -148,7 +152,7 @@ export class NewebComponentConnection implements NewebObject {
       constructorName = component.constructor.name;
     } else {
       this.logger.warn("component must be a function, async function or class", component);
-      return;
+      throw new Error("Invalid component constructor");
     }
     info = {
       get url() {

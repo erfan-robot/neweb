@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c63d-126b-7909-ae9e-76ae991ff084",
+  "ticketId": "01a2bf9e-f088-79b3-957e-bb4c5d3bb61f",
+  "body": "Actual local resource schema rejects invalid updates, two consumers see ordered revision, stable typed handle and disposal verified. No complete versioned schema distribution or cross-browser propagation claim.",
+  "author": "Dot",
+  "createdAt": "2026-12-30T09:17:00.907Z"
+}

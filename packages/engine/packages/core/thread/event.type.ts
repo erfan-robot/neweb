@@ -36,7 +36,7 @@ export interface CreateNeweb extends NewebAction {
   threadId: UUIDDef;
   remote?: RemoteConnection;
   newebId: UUIDDef;
-  config?: SceneConfig;
+  config?: SceneConfigParent;
 };
 
 export interface CreateThreadManagerAction extends NewebAction {
@@ -136,3 +136,35 @@ export type NewebMessage<A extends NewebEventActionType> = {
 };
 
 export type ThreadEvent = MessageEvent<NewebMessage<NewebEventActionType>>;
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+export function isEngineId(value: unknown): value is UUIDDef {
+  return typeof value === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+}
+export function isSync(value: unknown): value is NewebEventSync {
+  return typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
+}
+export function isMethodSelector(value: unknown): value is MethodSelector {
+  return typeof value === "string" && /^.+::default@.+$/.test(value);
+}
+export function isRpcCallMessage(value: unknown): value is NewebMessage<"callMethod"> & { sync: NewebEventSync } {
+  return isRecord(value) && isEngineId(value.from) && typeof value.to === "string" && isSync(value.sync) &&
+    isRecord(value.command) && value.command.action === "callMethod" && isMethodSelector(value.command.method);
+}
+export function isRpcResultMessage(value: unknown): value is NewebMessage<"result"> & { sync: NewebEventSync } {
+  return isRecord(value) && isEngineId(value.from) && typeof value.to === "string" && isSync(value.sync) &&
+    isRecord(value.command) && value.command.action === "result" && value.command.resultAction === "callMethod" &&
+    (value.command.errors === undefined || (Array.isArray(value.command.errors) && value.command.errors.every(x=>typeof x === "string")));
+}
+export function isHostMethodResponse(value: unknown): value is {engineId: UUIDDef, methods: RemoteConnection["methods"]} {
+  if (!isRecord(value) || !isEngineId(value.engineId) || !isRecord(value.methods)) return false;
+  return Object.entries(value.methods).every(([engine,items])=>isEngineId(engine) && isRecord(items) &&
+    Object.entries(items).every(([selector,item])=>isMethodSelector(selector) && isRecord(item) &&
+      item.selector === selector && typeof item.name === "string" && typeof item.component === "string" &&
+      selector.startsWith(item.component+"@") &&
+      (item.params === undefined || isRecord(item.params) && item.params.$schema === "http://json-schema.org/draft-07/schema") &&
+      (item.returnType === undefined || isRecord(item.returnType) && item.returnType.$schema === "http://json-schema.org/draft-07/schema") &&
+      (item.tools === undefined || isRecord(item.tools) && item.tools.version === "1.0.0")));
+}

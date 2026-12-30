@@ -1,0 +1,1 @@
+{"version":"1.0.0","type":"parent","name":"dynamic-path-scene","paths":[{"name":"dynamic","href":"dynamic.component.ts"}],"entities":[{"components":[{"component":"dynamic::default"}]}]}

@@ -11,7 +11,6 @@ import type {
   NewebEntity,
   NewebApp,
   ResourceDataDefInline,
-  ComponentConfiguration,
   ResourceExtensions
 } from "../index.ts";
 import { NewebResource } from "../index.ts";
@@ -94,7 +93,10 @@ export class NewebResourceFactory implements NewebObject {
       this.contextManager,
       this.ResourceDefFactory,
       observable,
+      undefined,
+      `${scope}:${scope==="scene"?scene.name:scope==="thread"?this.contextManager.threadName:"app"}:${name}`,
     );
+    resource.add(def);
     switch (scope) {
       case "scene":
         scene.resources.set(name, resource);
@@ -134,16 +136,18 @@ export class NewebResourceFactory implements NewebObject {
       }
       const editor = res.tools.editor;
       const resourceType = editor.type;
-      let defaultValue: ResourceData = undefined;
+      let defaultValue: ResourceData = null;
       switch (resourceType) {
         case "string":
-          defaultValue = editor.default;
+          defaultValue = editor.default ?? null;
           break;
         case "number":
-          defaultValue = editor.default;
+          defaultValue = editor.default ?? null;
           break;
         case "boolean":
-          defaultValue = editor.default;
+        case "array":
+        case "object":
+          defaultValue = editor.default ?? null;
           break;
       }
 
@@ -161,23 +165,29 @@ export class NewebResourceFactory implements NewebObject {
       if (res.scope) {
         resourceDataDef.scope = res.scope;
       }
-      if (res.id) {
+      if (res.id !== undefined) {
         resourceDataDef.id = res.id;
       }
       if (res.extensions) {
         this.resourceExtensions.set(res.extensions, res);
       }
       if (resource) {
-        resource.add(resourceDataDef);
-        return resource;
+        resource.attachDefinition(res);
+        // Explicit scene data takes precedence over a registered default.
+        if (resourceDataDef.id !== undefined ? !resource.resources.has(resourceDataDef.id) : !resource.mainResource) {
+          resource.add(resourceDataDef);
+        }
+        continue;
       }
       resource = new NewebResource(
         this.contextManager.createId(this),
         this.contextManager,
         this.ResourceDefFactory,
-        this.observableFactory.build(name, resourceDataDef, "resource"),
-        res as ComponentConfiguration
+        this.observableFactory.build<unknown>(name, resourceDataDef.data, "resource"),
+        res,
+        `${scope}:${scope==="thread"?this.contextManager.threadName:"app"}:${name}`,
       );
+      resource.add(resourceDataDef);
       switch (scope) {
         case "thread":
           this.contextManager.app.scene.resources.set(name, resource);
@@ -198,23 +208,15 @@ export class NewebResourceFactory implements NewebObject {
   getResource(scene: NewebScene, entity: NewebEntity, resourceDefConfig: ResourceConfiguration): NewebResource | undefined {
     const scope = resourceDefConfig.scope ?? "scene";
     let name = this.contextManager.nameFromNamespace(resourceDefConfig.name, resourceDefConfig.namespace, "resource");
+    let resource:NewebResource|undefined;
     switch (scope) {
-      case "scene": {
-        return scene.resources.get(name);
-      }
-      case "entity": {
-        return entity.resources.get(name);
-      }
-      case "app": {
-        return this.contextManager.app.resources.get(name);
-      }
-      case "thread": {
-        return this.contextManager.app.scene.resources.get(name);
-      }
-      default: {
-        this.logger.warn("unknown resource scope", resourceDefConfig.scope);
-        throw new Error(`[ComponentFactory] unknown resource scope ${resourceDefConfig.scope}`);
-      }
+      case "scene":resource=scene.resources.get(name);break;
+      case "entity":resource=entity.resources.get(name);break;
+      case "app":resource=this.contextManager.app.resources.get(name);break;
+      case "thread":resource=this.contextManager.app.scene.resources.get(name);break;
+      default:throw new Error(`[ComponentFactory] unknown resource scope ${resourceDefConfig.scope}`);
     }
+    resource?.attachDefinition(resourceDefConfig);
+    return resource;
   }
 }

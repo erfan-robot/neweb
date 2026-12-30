@@ -16,7 +16,7 @@ export class NewebConfigFactory implements NewebObject {
   public readonly logger: Logger;
   public readonly id: number = 0;
 
-  private config: NewebConfig | undefined;
+  private readonly config: NewebConfig;
 
   private readonly contextManager: NewebContextManager;
 

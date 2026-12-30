@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c4ee-0320-738c-be61-edaf947f5349",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Verified round 3 RPC block: strict 36 to 25 (-11, zero new, unchanged 104 modules). Frozen two-component regression showed method registration preserved initially but second engine lost cached module methods and API prohibited ordinary payloads; actual runtime failed before, both cases now green with independent local correlated promise resolution. New typed RPC boundary rejects invalid payload before handler and accepts 0. Combined all 24 named cases green, no test/fixture type errors. Legacy typed call sites narrowed unknown values, browser operation not yet verified. NEWEB-3 remains todo.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T03:11:02.433Z"
+}

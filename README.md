@@ -51,13 +51,14 @@ design connects **Deno server workers and browser workers** over the
 client/server transport, so data and calls can move between execution contexts
 without coupling the data model to the UI.
 
-A local Deno probe confirmed that a named scene starts inside a real
-`DedicatedWorkerGlobalScope` and receives its configured input. The original
-worker-completion routing still needs repair, and end-to-end worker-to-worker
-transport across server and browser has not yet been validated. Worker code
-must remain compatible with its environment (for example, DOM APIs are not
-available inside browser workers). This is not automatic thread-safety or
-transparent sharing of arbitrary mutable objects.
+Configured Deno Worker scenes now complete startup and return correlated RPC
+results. A separate local test transfers a structured payload between a Deno
+server Worker and a distinct Deno client Worker through guarded loopback HTTP.
+The browser Worker path still requires a genuine browser test; the Deno
+success does not establish browser compatibility. Worker code must remain
+compatible with its environment (for example, DOM APIs are unavailable inside
+browser workers). This is not automatic thread-safety or transparent sharing
+of arbitrary mutable objects.
 
 See [threading architecture and current limitations](docs/THREADING.md).
 
@@ -65,35 +66,52 @@ See the [original vision and design boundaries](docs/VISION.md) for details.
 
 ## Project status
 
-Neweb is an experimental, restored project released as a reusable starting
-point. The core scene runtime and the original local editor have been verified
-to start, connect and display the editor panels. The core playground needs
-**zero third-party runtime dependencies**. The optional editor uses a separately
-locked toolchain. The full editor, schema generator, exporter and cross-language
-support are not production-ready or fully validated.
+Neweb is an experimental application framework being developed toward a
+reusable v0.1 foundation. It began as a personal prototype and has since
+undergone an AI-assisted restoration and substantial runtime improvements.
 
-The original framework was developed by its maintainer before the recent
-AI-assisted restoration. It is an unfinished experiment, not a fully
-supported product. **Pull requests, issues, and forks are welcome.** There is
-no active development schedule at present, but if the approach proves useful
-to others, the maintainer is open to continuing development in response to
-interest and concrete needs.
+**Verified in the current framework candidate:**
+
+- Strict TypeScript checks for the active engine, playground and runtime tests.
+- 38 automated runtime tests covering scene loading, lifecycle, scoped
+  resources, typed RPC, local transport, Worker communication and UI adapters.
+- The original editor starts against a local Deno backend in a real Chromium
+  browser; its Content Browser, Monaco editor, Terminal and Detail panels
+  are accessible, and the Methods menu opens.
+- The core playground needs zero third-party runtime dependencies; the optional
+  editor uses a separately locked toolchain.
+
+**Still experimental:** real browser Worker-to-UI integration, general
+resource distribution, schema/code generation, standalone export and
+cross-language adapters. Neweb is not production-ready or a supported public
+server. A completed core check does not certify the full historical workspace.
+
+[Issues](https://github.com/erfan-robot/neweb/issues), pull requests and forks
+are welcome. Development can continue in response to concrete use cases and
+community feedback.
 
 ## Quick start
 
-Requires Git and Deno 2; the optional web-editor installation also needs npm.
-Use the isolated maintenance configuration, not the historical root workspace.
+Requires Git and Deno 2 (verified with Deno 2.9.9); the optional web-editor
+installation also needs npm. The repository uses Deno's native
+[workspace configuration](deno.json) for its package hierarchy. For the
+dependency-free core checks, use the isolated maintenance configuration
+below rather than resolving the entire historical workspace.
 
 ```sh
 git clone --recurse-submodules https://github.com/erfan-robot/neweb.git
 cd neweb
+deno task --config tools/maintenance.json --cwd . check:release
 deno task --config tools/maintenance.json --cwd . playground
 deno task --config tools/maintenance.json --cwd . test:runtime
 ```
 
 The example loads a JSON scene with two entities, injects a logger and reads
 scoped input values into the components. It starts and shuts down without
-external packages.
+external packages. The strict release check covers every engine TypeScript
+source/declaration, playground and runtime fixtures. The runtime suite uses
+only one loopback port for HTTP/WebSocket tests; no remote dependencies or
+public networking. See [framework verification and API contracts](docs/FRAMEWORK-V0.1.md).
 
 ### Open the original editor
 
@@ -183,9 +201,11 @@ or `dist/quality/quality.html` locally. The architecture graph is static
 analysis, not a complete runtime call graph; unsupported legacy aliases and
 paths are marked or excluded rather than guessed. The local import map is
 mirrored in `deno.json` for static analysis; CI checks consistency and three
-known import edges against the exact Git revision. A green report does not
-mean the legacy runtime is strictly typechecked. Code-quality findings are
-advisory. The full historical source is preserved.
+known import edges against the exact Git revision. Architecture and
+code-quality reports are advisory and do not replace the strict release
+check or runtime tests. The full historical workspace, including optional
+editor/compiler dependencies, remains outside that strict core gate. The
+historical source is preserved.
 
 ## Tests and dependency notes
 
@@ -193,6 +213,9 @@ advisory. The full historical source is preserved.
 deno task --config tools/maintenance.json --cwd . test:seed
 deno task --config tools/maintenance.json --cwd . test:import-map
 deno task --config tools/maintenance.json --cwd . check:contracts
+deno task --config tools/maintenance.json --cwd . check:release
+deno task --config tools/maintenance.json --cwd . check:boundaries
+deno task --config tools/maintenance.json --cwd . test:boundaries
 deno task --config tools/maintenance.json --cwd . test:runtime
 ```
 

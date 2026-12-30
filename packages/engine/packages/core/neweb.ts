@@ -69,7 +69,7 @@ export class Neweb implements NewebObject {
     this.start = performance.now();
     this.threadName = options?.threadName || "main";
     this.isWorker = !!options?.worker;
-    if (this.isWorker && options?.worker.threadId) {
+    if (options?.worker?.threadId) {
       this.engineId = options.worker.threadId;
     }
     const globalRuntime = globalThis as unknown as NewebGlobal;

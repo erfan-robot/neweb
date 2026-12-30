@@ -1,0 +1,1 @@
+{"version":"1.0.0","type":"child","name":"worker_child","config":{"thread":{"name":"worker-one"}},"paths":[{"name":"workercheck","href":"worker.component.ts"}],"entities":[{"components":[{"component":"workercheck::default"}]}]}

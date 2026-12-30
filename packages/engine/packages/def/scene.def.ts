@@ -57,6 +57,7 @@ export interface SceneConfigBase {
   allowTools?: boolean;
   logger?: LoggerOptions;
   singleThread?: boolean;
+  requestTimeoutMs?: number;
   maxEntitySize?: number;
   minified?: boolean;
   spec?: SpecDef;

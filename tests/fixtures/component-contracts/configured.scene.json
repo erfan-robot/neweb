@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "type": "parent",
+  "name": "configured-scene",
+  "paths": [
+    {
+      "name": "configured",
+      "href": "configured.component.ts"
+    }
+  ],
+  "entities": [
+    {
+      "components": [
+        {
+          "component": "configured::default"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "name": "configured.input",
+      "data": 42
+    }
+  ],
+  "events": [
+    {
+      "name": "configured.event",
+      "data": "ready"
+    }
+  ],
+  "signals": [
+    {
+      "name": "configured.signal"
+    }
+  ]
+}

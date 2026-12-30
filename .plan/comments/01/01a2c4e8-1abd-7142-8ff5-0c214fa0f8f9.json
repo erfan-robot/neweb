@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c4e8-1abd-7142-8ff5-0c214fa0f8f9",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Verified round 3 tool block: strict 73 to 52, zero new diagnostics, same 104-module closure. Two frozen actual tool-scene regressions red before/green after (missing area/tab is safe, real visible tabs switch, focus listeners see updated state); all 19 named runtime cases plus scoped bootstrap pass in offline bounded container. Tool RPC lookup and payload separated; actual remote transport remains unverified. NEWEB-3 todo.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T03:04:35.262Z"
+}

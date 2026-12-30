@@ -13,23 +13,35 @@
   "acceptance": [
     {
       "text": "Fresh checkout resolves minimal runtime dependencies",
-      "met": false
+      "met": true
     },
     {
       "text": "Tiny JSON scene loads two configured components with correct scoped input",
-      "met": false
+      "met": true
     },
     {
       "text": "Runtime startup, error and shutdown lifecycle operate without hangs",
-      "met": false
+      "met": true
     },
     {
       "text": "Independent regression test runs under restricted permissions",
+      "met": true
+    },
+    {
+      "text": "The active v0.1 release path is listed and type-checks strictly, legacy diagnostics outside it are counted separately",
       "met": false
+    },
+    {
+      "text": "Before changing runtime code, enumerate public v0.1 entry points and their exact transitive release import closure, record the strict-check command and diagnostics count per package",
+      "met": true
+    },
+    {
+      "text": "repeat on the same boundary at completion, reducing required-path diagnostics to zero. Do not remove needed entries or imports merely to hide errors, use no-check, add ts-ignore or weaken compiler settings. Report historical diagnostics outside the proven closure separately.",
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:20:51.572Z",
-  "updatedAt": "2026-12-29T02:22:17.207Z",
+  "updatedAt": "2026-12-30T09:16:59.009Z",
   "why": "A minimal verified runtime establishes whether the original architecture still works."
 }

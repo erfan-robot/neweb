@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c63d-12c1-784d-898a-244eaf664b41",
+  "ticketId": "01a2c3a3-aefe-7f42-a258-0e9c6ab20b5b",
+  "body": "Independent Deno graph checker for core/API/def passes with explicit existing type-only API/core cycle and no forbidden/unresolved dependencies; both negative fixture tests pass without DOM, Babylon/Havok or dependencies. All five criteria verified for the bounded core; leave status open pending final integration review.",
+  "author": "Dot",
+  "createdAt": "2026-12-30T09:17:00.993Z"
+}

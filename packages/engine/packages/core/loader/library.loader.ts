@@ -34,8 +34,9 @@ export class LibraryLoader implements NewebObject {
 
   loadLibraryFromComponentApi(componentConnection: NewebComponentConnection): void {
     if (this.componentConnections.has(componentConnection)) return;
+    const librarys = componentConnection.componentApi?.libraries;
+    if (!librarys) return;
     this.componentConnections.add(componentConnection);
-    const librarys = componentConnection.componentApi.libraries
     if (librarys && librarys.size > 0) {
       this.libraryFactory.addLibraries(librarys);
     }
@@ -52,7 +53,7 @@ export class LibraryLoader implements NewebObject {
           return;
         }
         if (changedUrl !== url.href) {
-          url = new URL(url.href + changedUrl);
+          url = new URL(changedUrl, url);
         }
       }
       let libraryApi: LibraryApi | undefined = this.libraryApiMap.get(

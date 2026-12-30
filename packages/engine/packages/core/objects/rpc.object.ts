@@ -48,18 +48,14 @@ export class NewebRrpc implements NewebObject {
         this.config,
       );
     },
-    call: async <T>(method: CreateRpcParams, config?: CreateRpcCallConfig) => {
-      const methodString = this.methodFromBuilder(method);
-      const methodMeta = this.rpcFactory.getMethod(methodString, config);
-      if (methodMeta) {
-        if (methodMeta.isAsync) {
-          return await methodMeta.call(config) as T;
-        }
-        return methodMeta.call(config) as T;
-      } else {
-        this.logger.warn(`RPC method not found`, this.method, config);
+    call: async <T>(method: CreateRpcParams, params?: unknown, config?: CreateRpcCallConfig) => {
+      const target = this.rpcFactory.getMethod(this.methodFromBuilder(method), config ?? this.config);
+      if (!target) {
+        this.logger.warn(`RPC method not found`, method, config);
+        return undefined;
       }
-    }
+      return await target.call<T>(params);
+    },
   };
 
   private contextManager: NewebContextManager;
@@ -75,40 +71,21 @@ export class NewebRrpc implements NewebObject {
     this.logger = this.contextManager.getLogger(this);
   }
 
-  async call<T>(config?: CreateRpcCallConfig): Promise<T | undefined> {
+  async call<T>(params?: unknown, config?: CreateRpcCallConfig): Promise<T | undefined> {
     const methodMeta = this.rpcFactory.getMethod(this.method, config ?? this.config);
-    if (methodMeta) {
-      if (methodMeta.connection === "remote") {
-        const result = await methodMeta.call<NewebEventResult>(config);
-        if (result && result.action === "result") {
-          if (result.errors) {
-            this.logger.error(`RPC call failed`, this.method, config, result.errors);
-          }
-          if (result.data) {
-            return result.data as T;
-          }
-        }
-        return result as T;
-      }
-      if (methodMeta.isAsync) {
-        return await methodMeta.call(config) as T;
-      }
-      return methodMeta.call(config) as T;
-    } else {
+    if (!methodMeta) {
       this.logger.warn(`RPC method not found`, this.method, config);
+      return undefined;
     }
+    return await methodMeta.call<T>(params);
   }
-  
-  callSync<T>(config?: CreateRpcCallConfig): T | undefined {
+
+  callSync<T>(params?: unknown, config?: CreateRpcCallConfig): T | undefined {
     const methodMeta = this.rpcFactory.getMethod(this.method, config ?? this.config);
-    if (methodMeta) {
-      if (methodMeta.isAsync) {
-        this.logger.warn(`RPC method is async`, this.method, config);
-        return;
-      }
-      return methodMeta.callSync(config) as T;
-    } else {
-      this.logger.warn(`RPC method not found`, this.method, config);
+    if (!methodMeta || methodMeta.isAsync || methodMeta.connection !== "local") {
+      this.logger.warn(`RPC method is missing, async or remote`, this.method, config);
+      return undefined;
     }
+    return methodMeta.callSync(params) as T | undefined;
   }
 }

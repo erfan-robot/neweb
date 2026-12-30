@@ -1,0 +1,71 @@
+{
+  "version": "1.0.0",
+  "type": "parent",
+  "name": "scopes",
+  "entities": [
+    {
+      "components": [
+        {
+          "component": "scopecheck::default"
+        },
+        {
+          "component": "scopecheck::select(secondary)"
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "name": "scopecheck",
+      "href": "scope.component.ts"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "scene.value",
+      "data": 11,
+      "scope": "scene"
+    },
+    {
+      "name": "app.value",
+      "data": 22,
+      "scope": "app"
+    },
+    {
+      "name": "thread.value",
+      "data": 33,
+      "scope": "thread"
+    }
+  ],
+  "events": [
+    {
+      "name": "scene.event",
+      "data": "s",
+      "scope": "scene"
+    },
+    {
+      "name": "app.event",
+      "data": "a",
+      "scope": "app"
+    },
+    {
+      "name": "thread.event",
+      "data": "t",
+      "scope": "thread"
+    }
+  ],
+  "signals": [
+    {
+      "name": "scene.signal",
+      "scope": "scene"
+    },
+    {
+      "name": "app.signal",
+      "scope": "app"
+    },
+    {
+      "name": "thread.signal",
+      "scope": "thread"
+    }
+  ]
+}

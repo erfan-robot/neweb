@@ -66,7 +66,7 @@ export interface ToolTabItem<T = unknown> {
   name: string;
   tool: {
     id: number;
-    ref: UiComponentRef;
+    ref: UiComponentRef | null;
     manager: NewebUiComponentManager<ToolContextProps, T>;
   }
   label: T;

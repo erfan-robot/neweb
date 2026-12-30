@@ -21,6 +21,7 @@ import type {
   NewebComponentFactory,
   ComponentDef,
   Observable,
+  ObservableType,
   NewebConnectionFactory,
   NewebComponentObject,
   ResourceLoader,
@@ -28,10 +29,10 @@ import type {
   PathTypes,
   SceneDefParent,
 } from "./../index.ts";
-import { NewebComponentDef, NewebScene, getFilenameFromUrl } from "./../index.ts";
+import { NewebComponentDef, NewebScene, resolveScenePath } from "./../index.ts";
 
 export class BuildScope {
-  public scene: NewebScene;
+  constructor(public readonly scene: NewebScene) {}
   public entityMap = new Map<number, NewebEntity>();
   public componentDefsApp = new Set<NewebComponentDef>();
   public componentDefsScene = new Map<NewebEntity, NewebComponentDef>();
@@ -125,7 +126,7 @@ export class NewebSceneFactory implements NewebObject {
     for (const [name, event] of sceneEvents) {
       const isSignal = typeof event.data === "undefined" || event.data === null;
       if (!isSignal) {
-        const eventObservable = this.observableFactory.build(name, event.data, "event");
+        const eventObservable = this.observableFactory.build<unknown>(name, event.data, "event");
         scene.events.set(name, eventObservable);
       } else {
         const eventObservable = this.observableFactory.build<SignalType>(name, event.data === null ? null : undefined, "signal");
@@ -194,8 +195,7 @@ export class NewebSceneFactory implements NewebObject {
         const isNotRightThread = (!threadName && this.threadName !== "main") ||
           (threadName && this.threadName !== threadName);
         if (isNotRightThread) {
-          await communication.loadSceneInThread(path, sceneDef);
-          return true;
+          return await communication.loadSceneInThread(path, sceneDef);
         }
       }
 
@@ -245,115 +245,29 @@ export class NewebSceneFactory implements NewebObject {
       }
 
       if (rSceneDef.inputMap) {
-        for (const [name, inputDef] of rSceneDef.inputMap) {
-          let input: Observable<unknown>;
-          const scope = inputDef.scope ?? "scene";
-          const data = inputDef.data;
-          switch (scope) {
-            case "app": {
-              input = app.inputs.get(name);
-              if (!input) {
-                input = this.observableFactory.build(name, data, "input");
-              } else {
-                input.emit(data);
-              }
-              break;
-            }
-            case "thread": {
-              input = app.scene.inputs.get(name);
-              if (!input) {
-                input = this.observableFactory.build(name, data, "input");
-              } else {
-                input.emit(data);
-              }
-              break;
-            }
-            case "scene": {
-              input = scene.inputs.get(name);
-              if (!input) {
-                input = this.observableFactory.build(name, data, "input");
-              } else {
-                input.emit(data);
-              }
-              break;
-            }
-            default: {
-              this.logger.warn(`scope for input not allowed as scene scope: ${scope}`);
-            }
-          }
+        for (const [name, def] of rSceneDef.inputMap) {
+          this.registerScopedObservable<unknown>(name, def.data, "input", def.scope ?? "scene", {
+            app: app.inputs, thread: app.scene.inputs, scene: scene.inputs,
+          });
         }
       }
       if (rSceneDef.eventMap) {
-        for (const [name, eventDef] of rSceneDef.eventMap) {
-          let event: Observable<unknown>;
-          const scope = eventDef.scope ?? "scene";
-          const data = eventDef.data;
-          switch (scope) {
-            case "app": {
-              event = app.events.get(name);
-              if (!event) {
-                event = this.observableFactory.build(name, data, "event");
-              } else {
-                event.emit(data);
-              }
-              break;
-            }
-            case "thread": {
-              event = app.scene.events.get(name);
-              if (!event) {
-                event = this.observableFactory.build(name, data, "event");
-              } else {
-                event.emit(data);
-              }
-              break;
-            }
-            case "scene": {
-              event = scene.events.get(name);
-              if (!event) {
-                event = this.observableFactory.build(name, data, "event");
-              } else {
-                event.emit(data);
-              }
-              break;
-            }
-            default: {
-              this.logger.warn(`scope for input not allowed as scene scope: ${scope}`);
-            }
-          }
+        for (const [name, def] of rSceneDef.eventMap) {
+          this.registerScopedObservable<unknown>(name, def.data, "event", def.scope ?? "scene", {
+            app: app.events, thread: app.scene.events, scene: scene.events,
+          });
         }
       }
       if (rSceneDef.signalMap) {
-        for (const [name, signalDef] of rSceneDef.signalMap) {
-          let signal: Observable<unknown>;
-          const scope = signalDef.scope ?? "scene";
-          const data = signalDef.data;
-          switch (scope) {
-            case "app": {
-              signal = app.signals.get(name);
-              if (!signal) {
-                signal = this.observableFactory.build(name, data, "signal");
-              }
-              break;
-            }
-            case "thread": {
-              signal = app.scene.signals.get(name);
-              if (!signal) {
-                signal = this.observableFactory.build(name, data, "signal");
-              }
-              break;
-            }
-            case "scene": {
-              signal = scene.signals.get(name);
-              if (!signal) {
-                signal = this.observableFactory.build(name, data, "signal");
-              }
-              break;
-            }
-            default: {
-              this.logger.warn(`scope for input not allowed as scene scope: ${scope}`);
-            }
-          }
+        for (const [name, def] of rSceneDef.signalMap) {
+          this.registerScopedObservable<SignalType>(name, def.data, "signal", def.scope ?? "scene", {
+            app: app.signals, thread: app.scene.signals, scene: scene.signals,
+          });
         }
+      }
+
+      for (const resource of rSceneDef.resourceInlineSet ?? []) {
+        this.resourceFactory.add(scene, resource);
       }
 
       const libraries = this.createPathMap(rSceneDef, "library");
@@ -382,14 +296,12 @@ export class NewebSceneFactory implements NewebObject {
         if (app.components.has(cdef.selector)) continue;
         const metaComponent = this.componentFactory.createMeta(cdef.componentDef.component);
         const component = await this.componentFactory.createComponent(scene, app.entity, cdef, metaComponent);
-        app.components.set(cdef.selector, component);
-        if (component.onInit) {
-          if (component.lazy.onInit) {
-            await component.onInit();
-          } else {
-            component.onInit();
-          }
+        if (!component) {
+          this.logger.warn("failed to create configured component", cdef.selector);
+          return false;
         }
+        app.components.set(cdef.selector, component);
+        await component.onInit?.();
         createdComponents.add(component);
       }
 
@@ -397,14 +309,12 @@ export class NewebSceneFactory implements NewebObject {
         if (app.scene.components.has(cdef.selector)) continue;
         const metaComponent = this.componentFactory.createMeta(cdef.componentDef.component);
         const component = await this.componentFactory.createComponent(scene, app.entity, cdef, metaComponent);
-        app.scene.components.set(cdef.selector, component);
-        if (component.onInit) {
-          if (component.lazy.onInit) {
-            await component.onInit();
-          } else {
-            component.onInit();
-          }
+        if (!component) {
+          this.logger.warn("failed to create configured component", cdef.selector);
+          return false;
         }
+        app.scene.components.set(cdef.selector, component);
+        await component.onInit?.();
         createdComponents.add(component);
       }
 
@@ -412,42 +322,30 @@ export class NewebSceneFactory implements NewebObject {
         if (scene.components.has(cdef.selector)) continue;
         const metaComponent = this.componentFactory.createMeta(cdef.componentDef.component);
         const component = await this.componentFactory.createComponent(scene, entity, cdef, metaComponent);
+        if (!component) {
+          this.logger.warn("failed to create configured component", cdef.selector);
+          return false;
+        }
         scene.components.set(cdef.selector, component);
         entity.components.set(cdef.selector, component);
-        if (component.onInit) {
-          if (component.lazy.onInit) {
-            await component.onInit();
-          } else {
-            component.onInit();
-          }
-        }
+        await component.onInit?.();
         createdComponents.add(component);
       }
 
       for (const [cdef, entity] of buildScope.componentDefsEntity) {
         const metaComponent = this.componentFactory.createMeta(cdef.componentDef.component);
         const component = await this.componentFactory.createComponent(scene, entity, cdef, metaComponent);
+        if (!component) {
+          this.logger.warn("failed to create configured component", cdef.selector);
+          return false;
+        }
         scene.components.set(cdef.selector, component);
         entity.components.set(cdef.selector, component);
-        if (component.onInit) {
-          if (component.lazy.onInit) {
-            await component.onInit();
-          } else {
-            component.onInit();
-          }
-        }
+        await component.onInit?.();
         createdComponents.add(component);
       }
 
-      for (const component of createdComponents) {
-        if (this.componentFactory.waitingForUidComponentMap.has(component)) continue;
-        if (!component.onReady) continue;
-        if (component.lazy.onReady) {
-          await component.onReady();
-        } else {
-          component.onReady();
-        }
-      }
+      await this.componentFactory.finishReady(createdComponents);
 
       /* if (rSceneDef.pathsByType("scene")) {
         buildScope.childScenes = rSceneDef.pathsByType("scene");
@@ -477,7 +375,7 @@ export class NewebSceneFactory implements NewebObject {
 
       scene.initializeConnection();
 
-      if (scene.sceneDef.pathsByType("scene")?.size > 0) {
+      if ((scene.sceneDef.pathsByType("scene")?.size ?? 0) > 0) {
         return await this.loadChildScenes(scene);
       }
     } catch (error) {
@@ -487,6 +385,26 @@ export class NewebSceneFactory implements NewebObject {
 
 
     return true;
+  }
+
+  private registerScopedObservable<T>(
+    name: string,
+    data: T,
+    type: ObservableType,
+    scope: string,
+    maps: { app: Map<string, Observable<T>>; thread: Map<string, Observable<T>>; scene: Map<string, Observable<T>> },
+  ): void {
+    if (scope !== "app" && scope !== "thread" && scope !== "scene") {
+      this.logger.warn(`scope for ${type} not allowed as scene scope: ${scope}`);
+      return;
+    }
+    const map = maps[scope];
+    const existing = map.get(name);
+    if (existing) {
+      if (type !== "signal") existing.emit(data);
+    } else {
+      map.set(name, this.observableFactory.build<T>(name, data, type));
+    }
   }
 
   private async loadSceneDefs(path: NewebPath, name: string): Promise<boolean> {
@@ -524,6 +442,10 @@ export class NewebSceneFactory implements NewebObject {
 
     for (const [name, childScene] of childPaths) {
       const sceneDef = await childScene.load<SceneDef>();
+      if (!sceneDef) {
+        this.logger.warn("child scene disappeared before build", name);
+        return false;
+      }
       const loaded = await this.buildSceneDef(childScene, sceneDef);
       if (!loaded) {
         this.logger.warn("failed to build child scene", name, sceneDef, childScene.resourceUrl.href);
@@ -542,26 +464,11 @@ export class NewebSceneFactory implements NewebObject {
     const pathMap = new Map<string, NewebPath>();
     const pathTypeMap = sceneDef.pathsByType(pathType);
     const base = sceneDef.getBase(pathType);
-    if (!pathTypeMap) return pathMap;
+    if (!pathTypeMap?.size) return pathMap;
+    if (!sceneUrl) throw new Error("Scene URL required for configured paths");
     for (const [name, pathDef] of pathTypeMap) {
       if (!pathDef.href) continue;
-      const filename = getFilenameFromUrl(pathDef.href);
-      let fileDir = `${pathDef.href.replace(filename, "")}`;
-      let pathDefUrl: URL;
-      if (base) {
-        const baseFilename = getFilenameFromUrl(sceneUrl.href);
-        if (fileDir) {
-          const baseDir = `${sceneUrl.href.replace(baseFilename, "")}`;
-          fileDir = baseDir + fileDir;
-        } else {
-          fileDir = `${sceneUrl.href.replace(baseFilename, "") + base}`;
-        }
-      }
-      if (fileDir) {
-        pathDefUrl = new URL(filename, fileDir);
-      } else {
-        pathDefUrl = new URL(pathDef.href, this.contextManager.root._url);
-      }
+      const pathDefUrl = resolveScenePath(sceneUrl, pathDef.href, base);
       const path = this.pathFactory.buildFromUrl(pathDefUrl, name, sceneDef);
       pathMap.set(name, path);
     }
@@ -593,7 +500,7 @@ export class NewebSceneFactory implements NewebObject {
   ): BuildScope | undefined {
     const sceneDef = scene.sceneDef;
     const base = sceneDef.base;
-    const buildScope = new BuildScope();
+    const buildScope = new BuildScope(scene);
 
     let moduleBase: string | undefined = base?.module;
     if (!moduleBase) {
@@ -618,7 +525,7 @@ export class NewebSceneFactory implements NewebObject {
         this.logger.warn(`Max Entity Size reached ${MAX_ENTITY_SIZE}, please split your entities into smaller chunks! or change the host config.`, sceneDef.sceneDef);
         return;
       }
-      if (entityDef.uid && seenIds.has(entityDef.uid)) {
+      if (entityDef.uid !== undefined && seenIds.has(entityDef.uid)) {
         this.logger.warn("entity with same uid detected", entityDef.uid, sceneDef.sceneDef);
         return;
       }
@@ -626,7 +533,8 @@ export class NewebSceneFactory implements NewebObject {
       entity.parent = parent;
       parent = entity;
 
-      if (entityDef.uid) {
+      if (entityDef.uid !== undefined) {
+        seenIds.add(entityDef.uid);
         scene.entityUidMap.set(entityDef.uid, entity);
       }
       buildScope.entityMap.set(entity.id, entity);
@@ -650,7 +558,7 @@ export class NewebSceneFactory implements NewebObject {
           }
           if (!pathMap.has(componentName)) {
             this.logger.warn("path is missing", sceneDef.name, componentName, cdef, sceneDef);
-            continue;
+            return;
           }
           const scope = config?.scope ?? "entity";
           const componentDef = this.componentDefFactory(
@@ -682,16 +590,22 @@ export class NewebSceneFactory implements NewebObject {
     return buildScope;
   }
 
-  async destroyScene(scene: NewebScene) {
-    try {
-      for (const component of scene.components.values()) {
-        if (component.onDestroy) {
-          await component.onDestroy();
-        }
-      }
-      scene.components.clear();
-    } catch (e) {
-      this.logger.warn("something went wrong on Destroy", e);
+  async destroyScene(scene: NewebScene):Promise<Error[]> {
+    const errors:Error[]=[];
+    const components=new Set(scene.components.values());
+    for(const entity of scene.entities.values())for(const component of entity.components.values())components.add(component);
+    for(const component of components){
+      try{await component.onDestroy?.();}catch(cause){errors.push(cause instanceof Error?cause:new Error(String(cause)));}
+      finally{component.onDestroy=undefined;component.ready=false;component.componentMeta?.componentsById.delete(component.id);}
     }
+    scene.components.clear();
+    for(const scope of [scene,...scene.entities.values()]){
+      for(const connection of scope.connections.values())connection.destroy();scope.connections.clear();
+      for(const resource of scope.resources.values())resource.destroy();scope.resources.clear();
+      for(const values of [scope.inputs,scope.events,scope.signals]){for(const observable of values.values())observable.destroy();values.clear();}
+      scope.components.clear();
+    }
+    scene.entities.clear();scene.entityUidMap.clear();scene.loaded=false;
+    return errors;
   }
 }
