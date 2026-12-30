@@ -11,6 +11,7 @@ import type {
   NewebRpcFactory,
   NewebRrpc,
   CreateRpcMethodBuilder,
+  CreateRpcCallConfig,
   NewebComponentFactory,
   SerializedComponentInfo,
   NewbeToolInterface,
@@ -94,7 +95,7 @@ export class NewebTool implements NewebObject {
     return this._logger;
   }
 
-  get focusedItem(): ToolContextSelectedItem {
+  get focusedItem(): ToolContextSelectedItem | null {
     return this._focusedItem;
   }
 
@@ -102,21 +103,21 @@ export class NewebTool implements NewebObject {
     return this.communication.engineId;
   }
 
-  set focusedItem(item: ToolContextSelectedItem) {
+  set focusedItem(item: ToolContextSelectedItem | null) {
+    this._focusedItem = item;
     this._logger.log("Focused item changed:", item);
     this.toolContextUpdate.emit({
       event: "focusUpdate",
       context: this,
       params: item
     });
-    this._focusedItem = item;
   }
 
   /* public settings: Map<Tool, ToolSetting> = new Map(); */
   public areas: Map<AreaName, Area> = new Map();
   public defaultAreas: Map<AreaTypes, Area> = new Map();
   public defaultAreasHelper: Record<AreaTypes, Area>;
-  public zodSchemaFromMeta: (meta: NewebMetaInputMetaType) => unknown;
+  public zodSchemaFromMeta?: (meta: NewebMetaInputMetaType) => unknown;
 
   public readonly debug = () => {
     // deno-lint-ignore no-debugger
@@ -185,7 +186,7 @@ export class NewebTool implements NewebObject {
       event: "init",
       context: this
     }, "unknown");
-    this.createDefaultAreas();
+    this.defaultAreasHelper = this.createDefaultAreas();
   }
 
   debugger(options: DebuggerOptions) {
@@ -217,25 +218,26 @@ export class NewebTool implements NewebObject {
     return this.toolFactory.rpcMethods.get(name);
   }
 
-  async call(method: CreateRpcMethodBuilder, params?: unknown) {
+  async call(method: CreateRpcMethodBuilder, params?: unknown, config?: CreateRpcCallConfig) {
     if (!this.rpc) {
       this.rpc = this.rpcFactory.build(method);
     }
-    return await this.rpc.builder.call(method, params);
+    const target = this.rpcFactory.getMethod(this.rpc.methodFromBuilder(method), config);
+    return target?.call(params);
   }
 
   async callMethod(serializedMethod: SerializedMethod, engineId: UUIDDef, params?: unknown) {
     if (this.communication.engineId === engineId) {
       const method = this.rpcFactory.localMethodMap.get(`${engineId}##${serializedMethod.selector}`);
       if (method) {
-        return this.call({ method: serializedMethod.name, component: method.component }, params);
+        return this.call({ method: serializedMethod.name, component: method.component }, params, { local: true });
       }
     } else {
       const remoteEngine = this.rpcFactory.remoteMethods[`${engineId}`];
       if (remoteEngine) {
         const method = remoteEngine[`${serializedMethod.selector}`];
         if (method) {
-          return this.call({ method: serializedMethod.name, component: method.component }, params);
+          return this.call({ method: serializedMethod.name, component: method.component }, params, { engineId });
         }
       }
     }
@@ -246,7 +248,11 @@ export class NewebTool implements NewebObject {
   setActiveTab(tabId: number, areaKey: AreaName): void {
     const area = this.areas.get(areaKey);
     const tab = area?.tabs.find(t => t.id === tabId);
-    this._logger.log(`setActiveTab: area ${area.name} tab ${tab.name} current Tool: ${area.activeTool.id}`, area);
+    if (!area || !tab) {
+      this._logger.warn(`Area or tab not found: ${areaKey}/${tabId}`);
+      return;
+    }
+    this._logger.log(`setActiveTab: area ${area.name} tab ${tab.name} current Tool: ${area.activeTool?.id}`, area);
     if (tab.tool.id === area.activeTab?.tool.id) return;
     return this.updateAreaTool(area, tab.id, {
       visible: {
@@ -260,7 +266,11 @@ export class NewebTool implements NewebObject {
     this.componentFactory.registerUiComponent({
       name: tool.name,
       namespace: tool.namespace
-    }, tool.manager);
+    }, {
+      createFn: props => tool.manager.createFn({ ...props }),
+      create: props => tool.manager.create({ ...props }),
+      update: props => tool.manager.update({ ...props }),
+    });
     const id = this.contextManager.generateRandomId("number");
     const toolTab: ToolTabItem = {
       id,
@@ -369,8 +379,8 @@ export class NewebTool implements NewebObject {
   }
 
   private unsetArea(area: Area): void {
-    area.activeTab.tool.ref = null;
-    area.activeTab.tool.manager = null;
+    if (area.activeTab) area.activeTab.tool.ref = null;
+    area.activeTool = null;
     area.activeToolProps = null;
     area.activeTab = null;
     this.toolContextUpdate.emit({
@@ -401,8 +411,9 @@ export class NewebTool implements NewebObject {
     }
     if (oldTool) {
       if (oldTool.id === tool.id) {
-        area.activeTab.tool.manager.update(props);
-        area.activeToolProps = props;
+        const nextProps = props ?? { visible: { area } };
+        oldTool.manager.update(nextProps);
+        area.activeToolProps = nextProps;
         this._logger.log(`update current tool area: ${area.name} tool: ${area.activeTool?.id}`, area, tool);
         return this.toolContextUpdate.emit({
           event: "areaUpdate",
@@ -452,7 +463,8 @@ export class NewebTool implements NewebObject {
       if (!tab) return;
       return this.setActiveTab(tab.id, area.key);
     }
-    area.activeTab = null;
+    if (area.activeTool) area.activeTool.manager.update({ ...area.activeToolProps, visible: false });
+    area.activeTool = null;
     area.activeToolProps = null;
     area.activeTab = null;
     this.toolContextUpdate.emit({
@@ -550,7 +562,7 @@ export class NewebTool implements NewebObject {
     this.defaultAreas.set(mainArea.type, mainArea);
     this.defaultAreas.set(mainDetailArea.type, mainDetailArea);
     this.defaultAreas.set(selectArea.type, selectArea);
-    this.defaultAreasHelper = {
+    return {
       "general": generalArea,
       "main": mainArea,
       "mainDetail": mainDetailArea,

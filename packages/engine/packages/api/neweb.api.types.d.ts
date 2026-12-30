@@ -152,7 +152,7 @@ export type NewebUiComponentRenderer<T = unknown> =
     => UiComponentRef<T>;
 
 export type NewebUiComponentCreatorApi<T = unknown> =
-  (componentFunction: (props) => T, props?: UIComponentProps) => UiComponentRef<T>;
+  (componentFunction: NewebUiComponentFunction<UIComponentProps, T>, props?: UIComponentProps) => UiComponentRef<T>;
 
 export type NewebUiComponentManagerFrameworks = Exclude<UiComponentFrameworks, "custom"> | "default";
 export type NewebUiComponentManagerFramework<T = unknown> = {
@@ -366,8 +366,8 @@ export interface ComponentInfo extends SerializedComponentInfo {
 }
 
 export interface NewebOptions {
-  threadName: string;
-  worker: {
+  threadName?: string;
+  worker?: {
     threadId: UUIDDef;
     remote?: RemoteConnection;
     threadManagerId: UUIDDef;

@@ -55,7 +55,8 @@ function delay(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-registerMethod((params: { name: string }) => {
+registerMethod((params) => {
+  if (!params || typeof params !== "object" || !("name" in params) || typeof params.name !== "string") throw new TypeError("Expected greeting name");
   return `hallo ${params.name}`;
 }, {
   name: "Hallo Pawel",
@@ -77,8 +78,11 @@ registerMethod((params: { name: string }) => {
   }
 })
 
-registerMethod((params: { color?: string, age?: number }) => {
-  return `<div style="background-color: ${params.color}; width: 100px; height: 100px;">${params.age}</div>`;
+registerMethod((params) => {
+  if (!params || typeof params !== "object") throw new TypeError("Expected tool parameters");
+  const color = "color" in params && typeof params.color === "string" ? params.color : undefined;
+  const age = "age" in params && (typeof params.age === "number" || typeof params.age === "string") ? params.age : undefined;
+  return `<div style="background-color: ${color}; width: 100px; height: 100px;">${age}</div>`;
 }, {
   name: "Get Tool",
   scope: "both",

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c4ea-f16e-7ccf-905d-0a940b9e8b37",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Verified round 3 UI block: strict 52 to 36 (-16, zero new, unchanged 104-module closure). Two real scene + framework-adapter regressions baseline red, candidate green: create/mount, render, once-only unmount, registered child UID zero and later child index. This is a Deno adapter proof, not DOM/browser rendering. All 21 named cases in combined independent JUnit run pass with zero test/fixture type errors after correcting two older fixture callbacks to return void (assertions unchanged). NEWEB-3 remains todo.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T03:07:41.294Z"
+}

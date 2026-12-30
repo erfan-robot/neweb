@@ -13,7 +13,7 @@
   "acceptance": [
     {
       "text": "Two independent runtime instances do not leak component bindings",
-      "met": false
+      "met": true
     },
     {
       "text": "Input precedence and lifecycle order have executable tests",
@@ -21,11 +21,15 @@
     },
     {
       "text": "Invalid scene or component paths fail explicitly without partial resource leakage",
-      "met": false
+      "met": true
+    },
+    {
+      "text": "Stopping a scene disposes bindings, listeners and workers, and a second start behaves like the first",
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:20:51.646Z",
-  "updatedAt": "2026-12-29T02:22:17.299Z",
+  "updatedAt": "2026-12-30T09:16:59.346Z",
   "why": "Reliable composition requires independent instances and predictable scoped state."
 }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c619-3951-7750-96ba-c26c070c122c",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Release entrypoint verified in fresh readonly staged checkout with pinned isolated Deno 2.9.9: actual deno task check:release expands all 102 engine TS roots plus playground and runtime roots, strict exit 0. Actual test:runtime runs 33/33 with normal typecheck (no --no-check), actual playground reports both scoped values and clean stop, test:seed 4/4, test:import-map 1/1. Docs separate core candidate from browser/exporter/editor and describe corrected public API contracts. Overall release still independent-review pending; full optional workspace and real browser proof not claimed.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T08:37:51.569Z"
+}

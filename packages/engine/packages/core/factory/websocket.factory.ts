@@ -13,7 +13,7 @@ export class NewebWebsocketFactory implements NewebObject {
   }
 
   public readonly id: number = 0;
-  public componentFactory: NewebComponentFactory;
+  public componentFactory?: NewebComponentFactory;
 
   private contextManager: NewebContextManager;
   private rpcFactory: NewebRpcFactory;
@@ -27,7 +27,6 @@ export class NewebWebsocketFactory implements NewebObject {
 
   build() {
     if (this.websocket) return this.websocket;
-    if (this.contextManager.isHost) return;
     this.websocket = new NewebWebsocketConnection(
       this.contextManager.createId(this),
       this.contextManager,

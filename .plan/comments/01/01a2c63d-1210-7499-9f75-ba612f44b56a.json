@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c63d-1210-7499-9f75-ba612f44b56a",
+  "ticketId": "01a2bf99-b68c-7aaa-ae3d-1bbefc49d695",
+  "body": "Actual scoped loopback HTTP/WebSocket negative and positive RPC tests, mismatched/late result and bounded timeout/shutdown, distinct Deno server and client workers. Trust model and Deno restricted default example documented. External path and general server binding/authentication not certified; no public deployment.",
+  "author": "Dot",
+  "createdAt": "2026-12-30T09:17:00.816Z"
+}

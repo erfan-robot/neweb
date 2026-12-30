@@ -10,7 +10,10 @@ import type {
   NewebEventActionType,
   NewebEventResultAction,
   NewebEventResult,
+  NewebEventSync,
 } from "./../index.d.ts";
+
+import {isEngineId,isHostMethodResponse,isRpcCallMessage,isRpcResultMessage} from "../thread/event.type.ts";
 
 export type WebsocketEventMessageType = "message" | "connect" | "disconnect";
 
@@ -25,7 +28,12 @@ export class NewebWebsocketConnection implements NewebObject {
     return NewebWebsocketConnection.objectName;
   }
   
-  public communication: NewebServerClientCommunication;
+  private _communication?: NewebServerClientCommunication;
+  set communication(value: NewebServerClientCommunication) { this._communication=value; }
+  get communication(): NewebServerClientCommunication {
+    if (!this._communication) throw new Error("WebSocket communication has not been attached");
+    return this._communication;
+  }
   public isConnected = false;
   
   public readonly clients: Map<UUIDDef, WebSocket> = new Map();
@@ -34,57 +42,46 @@ export class NewebWebsocketConnection implements NewebObject {
 
   public readonly websocketInterceptors: Map<WebsocketEventMessageType, Set<(websocket: WebSocket, event: Event) => Event>> = new Map();
 
+  private readonly pending = new Set<NewebEventSync>();
+  private connectionAttempt?: Promise<boolean>;
+
+  private readJson(event: MessageEvent): unknown {
+    if (typeof event.data!=="string" || event.data.length>65536) return undefined;
+    try { return JSON.parse(event.data); } catch { return undefined; }
+  }
+
   private readonly onHostMessage = (event: MessageEvent) => {
-    this.logger.debug(`WebSocket message received`, event);
-    return this.communication.emit(JSON.parse(event.data));
+    const value=this.readJson(event);
+    if (!isRpcResultMessage(value) || value.from!==this.communication.hostId || value.to!==this.communication.engineId || !this.pending.has(value.sync)) return;
+    this.pending.delete(value.sync);
+    this.communication.emit(value);
   };
 
   private onopen(websocket: WebSocket, event: Event) {
-    this.logger.debug(`WebSocket connected`, websocket);
-    const interceptors = this.websocketInterceptors.get("connect");
-    if (interceptors) {
-      for (const interceptor of interceptors) {
-        event = interceptor(websocket, event as Event) as MessageEvent;
-      }
-    }
-    if (!this.clientMap.has(websocket)) {
-      this.logger.warn(`WebSocket already exists for engineId: ${this.clientMap.get(websocket)}`);
-    } else {
-      let methods = { ...this.rpcFactory.remoteMethods };
-      methods[this.communication.engineId] = this.rpcFactory.hostMethods;
-      websocket.send(JSON.stringify({
-        engineId: this.communication.engineId,
-        methods
-      }));
-    }
+    for (const interceptor of this.websocketInterceptors.get("connect") ?? []) event=interceptor(websocket,event);
+    if (!this.clientMap.has(websocket)) { websocket.close(1008,"unknown client"); return; }
+    websocket.send(JSON.stringify({engineId:this.communication.engineId,methods:this.communication.exposedMethods()}));
   }
 
   private onclose(websocket: WebSocket, event: Event) {
-    this.logger.debug(`WebSocket disconnected`, websocket, event);
-    const interceptors = this.websocketInterceptors.get("disconnect");
-    if (interceptors) {
-      for (const interceptor of interceptors) {
-        event = interceptor(websocket, event as Event) as MessageEvent;
-      }
-    }
-    const engineId = this.clientMap.get(websocket);
-    if (engineId) {
-      this.clients.delete(engineId);
+    for (const interceptor of this.websocketInterceptors.get("disconnect") ?? []) event=interceptor(websocket,event);
+    const id=this.clientMap.get(websocket);
+    if (id) {
       this.clientMap.delete(websocket);
-      this.communication.clients.delete(engineId);
-      this.logger.debug(`WebSocket clients`, this.clients.keys());
+      if (this.clients.get(id)===websocket) {this.clients.delete(id);this.communication.clients.delete(id);}
     }
   }
 
-  private onmessage(websocket: WebSocket, event: MessageEvent) {
-    if (!websocket) return;
-    const interceptors = this.websocketInterceptors.get("message");
-    if (interceptors) {
-      for (const interceptor of interceptors) {
-        event = interceptor(websocket, event as Event) as MessageEvent;
-      }
+  private async onmessage(websocket: WebSocket, event: MessageEvent) {
+    let next:Event=event;
+    for (const interceptor of this.websocketInterceptors.get("message") ?? []) next=interceptor(websocket,next);
+    const clientId=this.clientMap.get(websocket);
+    const value=next instanceof MessageEvent?this.readJson(next):undefined;
+    if (!clientId || !this.communication.clientGuard({engineId:clientId}) || !isRpcCallMessage(value) || value.from!==clientId || !isEngineId(value.to)) {
+      websocket.close(1008,"invalid RPC message");return;
     }
-    this.communication.emit(JSON.parse(event.data));
+    const result=await this.communication.callExposedMethod(value.command,value.to);
+    if (websocket.readyState===WebSocket.OPEN) websocket.send(JSON.stringify({from:this.communication.engineId,to:clientId,sync:value.sync,command:{action:"result",resultAction:"callMethod",data:result.data,errors:result.error}}));
   }
 
   private contextManager: NewebContextManager;
@@ -112,56 +109,49 @@ export class NewebWebsocketConnection implements NewebObject {
   }
 
   addWebSocket(websocket: WebSocket, engineId: UUIDDef) {
-    let client = this.clients.get(engineId);
-    if (client) {
-      client.close();
+    if (!this.communication.isHost || !isEngineId(engineId) || !this.communication.clientGuard({engineId})) {
+      if (websocket.readyState===WebSocket.CONNECTING) websocket.onopen=()=>websocket.close(1008,"guard rejected");
+      else websocket.close(1008,"guard rejected");
+      return;
     }
-    this.clients.set(engineId, websocket);
-    this.clientMap.set(websocket, engineId);
-    this.communication.clients.set(engineId, Date.now());
-    this.logger.debug(`WebSocket clients`, this.clients.keys());
-    websocket.onopen = this.onopen.bind(this, websocket);
-    websocket.onclose = this.onclose.bind(this, websocket);
-    websocket.onmessage = this.onmessage.bind(this, websocket);
+    const previous=this.clients.get(engineId);
+    if (previous) previous.close();
+    this.clients.set(engineId,websocket);this.clientMap.set(websocket,engineId);
+    this.communication.clients.set(engineId,Date.now());
+    websocket.onopen=this.onopen.bind(this,websocket);
+    websocket.onclose=this.onclose.bind(this,websocket);
+    websocket.onmessage=(event)=>{void this.onmessage(websocket,event).catch(()=>websocket.close(1011,"RPC failed"));};
   }
 
   init() {
-    if (this.hostConnection || this.initilizing) return;
-    this.initilizing = true;
-    try {
-      const params = new URLSearchParams({
-        engineId: this.communication.engineId!,
-      });
-      const hostWsUrl = this.communication.hostWsUrl;
-      const ws = new WebSocket(`${hostWsUrl}?${params.toString()}`);
-      ws.onopen = () => {
-        this.isConnected = true;
-        this.hostConnection = ws;
-      };
-      ws.onmessage = (event: MessageEvent) => {
-        const data: { engineId: UUIDDef, methods: RemoteConnection } = JSON.parse(event.data);
-        this.communication.hostId = data.engineId;
-        this.rpcFactory.remoteMethods = { ...this.rpcFactory.remoteMethods, ...data.methods };
-        this.rpcFactory.methodsFromHost = data.methods;
-        ws.onmessage = this.onHostMessage.bind(this);
-      };
-      ws.onclose = (event) => {
-        this.isConnected = false;
-        this.logger.debug(`WebSocket disconnected`, event);
-        this.hostConnection?.close();
-        this.hostConnection = null;
-      };
-      ws.onerror = (error) => {
-        this.isConnected = false;
-        this.logger.error(`WebSocket error: ${error}`);
-      };
-    } catch (error) {
-      this.logger.error(`Failed to initialize WebSocket`, error);
-      this.initilizing = false;
-      this.hostConnection = null;
-      this.isConnected = false;
-    }
+    if (this.hostConnection || this.initilizing || !this.communication.hostWsUrl) return;
+    this.initilizing=true;
+    this.connectionAttempt=new Promise<boolean>(resolve=>{
+      let timer:ReturnType<typeof setTimeout>|undefined;
+      const finish=(ok:boolean)=>{if(timer!==undefined)clearTimeout(timer);this.initilizing=false;resolve(ok);};
+      try {
+        const hostWsUrl=this.communication.hostWsUrl;
+        if (!hostWsUrl) {finish(false);return;}
+        const url=new URL(hostWsUrl);url.searchParams.set("engineId",this.communication.engineId);
+        const ws=new WebSocket(url);this.hostConnection=ws;
+        timer=setTimeout(()=>{ws.close();finish(false);},3000);
+        ws.onmessage=(event)=>{
+          const data=this.readJson(event);
+          if (!isHostMethodResponse(data)){ws.close(1008,"invalid handshake");finish(false);return;}
+          this.communication.hostId=data.engineId;
+          this.rpcFactory.remoteMethods={...this.rpcFactory.remoteMethods,...data.methods};
+          this.rpcFactory.methodsFromHost=data.methods;
+          this.isConnected=true;ws.onmessage=this.onHostMessage;finish(true);
+        };
+        ws.onclose=()=>{this.failPending("WebSocket disconnected");this.isConnected=false;if(this.hostConnection===ws)this.hostConnection=null;finish(false);};
+        ws.onerror=()=>{this.isConnected=false;finish(false);};
+      } catch(error){this.logger.error("Failed to initialize WebSocket",error);this.hostConnection=null;finish(false);}
+    });
   }
+
+  async whenReady():Promise<boolean> {if(!this.isConnected&&!this.connectionAttempt)this.init();return this.isConnected||await this.connectionAttempt===true;}
+  supportsHostTarget(target:UUIDDef):boolean {return target===this.communication.hostId||!!this.rpcFactory.methodsFromHost[target];}
+  private failPending(reason:string) {for(const sync of this.pending)this.communication.emit({from:this.communication.engineId,to:this.communication.engineId,sync,command:{action:"result",resultAction:"callMethod",data:undefined,errors:[reason]}});this.pending.clear();}
 
   sendEventToClient<T extends NewebEventActionType>(message: NewebMessage<T> | NewebEventResult, engineId: UUIDDef) {
     const client = this.clients.get(engineId);
@@ -170,13 +160,25 @@ export class NewebWebsocketConnection implements NewebObject {
     }
   }
 
-  sendEventToHost<T extends NewebEventActionType>(message: NewebMessage<T>) {
-    return this.hostConnection?.send(JSON.stringify(message));
+  sendEventToHost<T extends NewebEventActionType>(message: NewebMessage<T>): boolean {
+    const ws=this.hostConnection;
+    if (!this.isConnected || ws?.readyState!==WebSocket.OPEN || !isRpcCallMessage(message)) return false;
+    const sync=message.sync;
+    this.pending.add(sync);
+    const result=this.contextManager.communication.results.get(sync);
+    void result?.onComplete().then(()=>this.pending.delete(sync));
+    ws.send(JSON.stringify({...message,from:this.communication.engineId}));
+    return true;
   }
 
   close() {
+    this.failPending("WebSocket shutdown");
     this.hostConnection?.close();
-    this.hostConnection = null;
-    this.isConnected = false;
+    this.hostConnection=null;
+    this.isConnected=false;
+    this.connectionAttempt=undefined;
+    for(const ws of this.clients.values())ws.close();
+    for(const id of this.clients.keys())this.communication.clients.delete(id);
+    this.clients.clear();this.clientMap.clear();
   }
 }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c5fb-f0be-7a36-9e5a-fe018731428f",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Verified round 3 HTTP block after reconnect: strict 25 to 2, 23 removed and zero new, unchanged 104-module closure. Configured host construction was broken and both frozen HTTP regressions failed before; direct host guards, remote control rejection, correlated RPC and actual isolated two-engine loopback handshake, success false, missing-method failure and clean maps passed after. All 26 named runtime cases green incl fixtures; whitelist engine IDs are not authentication and no public endpoint implied. Browser/worker proof and remaining strict diagnostics open.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T08:05:52.446Z"
+}

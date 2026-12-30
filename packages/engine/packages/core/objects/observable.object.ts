@@ -30,10 +30,11 @@ export class Observable<T = unknown> implements NewebObject {
 
   public data: T;
   
+  private disposed=false;
   private listeners = new Set<(data: T) => void>();
   private destroyListeners = new Set<(observable: Observable<T>) => void>();
   private logger: Logger;
-  private needSpecChecker: boolean;
+  private needSpecChecker: boolean = false;
 
   constructor(
     id: number,
@@ -53,6 +54,7 @@ export class Observable<T = unknown> implements NewebObject {
   }
 
   addListener(listener: (data: T) => void) {
+    if(this.disposed)throw new Error(`observable disposed: ${this.name}`);
     this.listeners.add(listener);
   }
 
@@ -61,7 +63,7 @@ export class Observable<T = unknown> implements NewebObject {
   }
 
   emit(data: T) {
-    if (!this.listeners.size) return;
+    if (this.disposed || !this.listeners.size) return;
     if (Observable.specChecker && this.needSpecChecker) {
       if (!Observable.specChecker(data as object, this.spec!)) {
         this.logger.warn("spec check failed", data);
@@ -88,7 +90,7 @@ export class Observable<T = unknown> implements NewebObject {
   }
 
   destroy() {
-    if (!this.destroyListeners.size) return;
+    if(this.disposed)return;this.disposed=true;
     for (const listener of this.destroyListeners) {
       try {
         listener(this);
@@ -103,5 +105,6 @@ export class Observable<T = unknown> implements NewebObject {
     }
     this.listeners.clear();
     this.destroyListeners.clear();
+    this.components.clear();
   }
 }

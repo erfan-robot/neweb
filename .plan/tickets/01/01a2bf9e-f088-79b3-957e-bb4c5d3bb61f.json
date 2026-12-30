@@ -18,22 +18,26 @@
     },
     {
       "text": "Invalid updates fail and leave last accepted value intact",
-      "met": false
+      "met": true
     },
     {
       "text": "Two consumers observe the correct accepted update with predictable ordering and cleanup",
-      "met": false
+      "met": true
     },
     {
       "text": "Local example demonstrates typed injection and does not rely on a frontend editor",
-      "met": false
+      "met": true
     },
     {
       "text": "Transport/data format and limitations documented so a future non-TypeScript adapter can be evaluated",
       "met": false
+    },
+    {
+      "text": "Resources are addressed by stable ID through typed handles, and a disposed handle fails explicitly",
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:26:34.248Z",
-  "updatedAt": "2026-12-29T02:26:34.248Z"
+  "updatedAt": "2026-12-30T09:17:00.016Z"
 }

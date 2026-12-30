@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0",
+  "type": "parent",
+  "name": "uid-scene",
+  "paths": [
+    {
+      "name": "uidcheck",
+      "href": "uid.component.ts"
+    }
+  ],
+  "entities": [
+    {
+      "components": [
+        {
+          "component": "uidcheck::select(a)"
+        },
+        {
+          "component": "uidcheck::select(b)"
+        },
+        {
+          "component": "uidcheck::default",
+          "uid": 0
+        }
+      ]
+    }
+  ]
+}

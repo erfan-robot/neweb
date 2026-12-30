@@ -62,7 +62,8 @@ export class NewebPath implements NewebObject, Omit<PathDef, "type"> {
     libraryLoader: LibraryLoader,
     url: URL,
     name: string,
-    pathDef?: PathDef
+    pathDef?: PathDef,
+    explicitType?: PathTypes
   ) {
     this.id = id;
     this.contextManager = contextManager;
@@ -73,7 +74,7 @@ export class NewebPath implements NewebObject, Omit<PathDef, "type"> {
     this._url = url;
     this.name = name;
     this.pathDef = pathDef;
-    this.type = newebPathTypeDetection(url.href);
+    this.type = explicitType ?? newebPathTypeDetection(url.href);
     if (this.type === "maintained" && pathDef && pathDef.asset) {
       this.type = "asset"
       this.assetType = pathDef.asset.type;

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c61f-fa66-794f-b0c7-dc5445505507",
+  "ticketId": "01a2bf99-b63e-71ba-a629-4271ed2096ec",
+  "body": "Two frozen actual lifecycle tests baseline red then green. Two sequential engines each execute five app/thread/scene/repeated entity init and ready hooks, notify all scoped listeners and destroy all five exactly once; retained observable stops notifying and global registry removed. Missing configured component path and duplicate numeric entity UID zero fail without partial component startup. Combined 37 cases green and core strict zero. Full independent review still pending.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T08:45:14.214Z"
+}

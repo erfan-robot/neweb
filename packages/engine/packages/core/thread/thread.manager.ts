@@ -6,7 +6,7 @@ import type {
   CreateNewebResult,
   RemoteConnection
 } from "./index.ts";
-import type { SceneConfigParent, UUIDDef } from "../../def/index.ts";
+import type { SceneConfigParent, UUIDDef, NewebWorkerOptions } from "../../def/index.ts";
 import type { NewebObject } from "../primitives/index.ts";
 import { Logger } from "../objects/logger.object.ts";
 
@@ -82,6 +82,10 @@ class ThreadManager implements NewebObject {
       return this.onMessage(message);
     }
     if (to === "main" || to === this.mainId) {
+      if (message.command.action === "result") {
+        const result = message as NewebMessage<"result">;
+        if (result.command.resultAction === "createNeweb") return this.self.postMessage({...result,command:{...result.command,resultAction:"createThread"}});
+      }
       return this.self.postMessage(message);
     }
     let worker = this.workersMap.get(to);
@@ -161,14 +165,15 @@ class ThreadManager implements NewebObject {
     this.config = command.config;
     this.threadId = command.threadManagerId;
     if (command.remote) {
-      this.remoteMethods = command.remote;
+      this.remoteMethods = command.remote.methods;
+      this.remoteComponents = command.remote.components;
     }
     if (command.config) {
       this.config = command.config;
     }
     Logger.runtime = "worker";
     this.logger = new Logger(this);
-    if (message.sync) {
+    if (message.sync !== undefined) {
       const result = this.createMessageResult("createThreadManager", message, this.mainId, { engineId: this.threadId });
       this.router(result)
     }
@@ -195,37 +200,20 @@ class ThreadManager implements NewebObject {
   }
 
   private updateRemote(message: NewebMessage<"updateRemote">) {
-    const methods = message.command.remote?.methods;
-    if (methods) {
-      for (const [id, remoteMethod] of Object.entries(methods)) {
-        let methodMap: RemoteConnection["methods"] = this.remoteMethods[id as UUIDDef];
-        if (!methodMap) {
-          this.remoteMethods[id as UUIDDef] = remoteMethod;
-        }
-      }
+    const methods = message.command.remote.methods;
+    for (const [id, remoteMethod] of Object.entries(methods)) {
+      this.remoteMethods[id as UUIDDef] = {...this.remoteMethods[id as UUIDDef], ...remoteMethod};
     }
-    const components = message.command.remote?.components;
-    if (components) {
-      for (const [id, remoteComponent] of Object.entries(components)) {
-        let componentMap: RemoteConnection["components"] = this.remoteComponents[id as UUIDDef];
-        if (!componentMap) {
-          this.remoteComponents[id as UUIDDef] = remoteComponent;
-        }
-      }
+    const components = message.command.remote.components;
+    for (const [id, remoteComponent] of Object.entries(components)) {
+      this.remoteComponents[id as UUIDDef] = {...this.remoteComponents[id as UUIDDef], ...remoteComponent};
     }
-    if (message.sync) {
-      const result = this.createMessageResult(
-        "updateRemote",
-        message,
-        message.from,
-        {
-          remote: {
-            methods: this.remoteMethods,
-            components: this.remoteComponents,
-          },
-        }
-      );
-      this.router(result);
+    if (this.mainId && message.from !== this.mainId) {
+      this.router({...message,to:this.mainId});
+      return;
+    }
+    if (message.sync !== undefined) {
+      this.router(this.createMessageResult("updateRemote",message,message.from,{remote:{methods:this.remoteMethods,components:this.remoteComponents}}));
     }
   }
 
@@ -245,10 +233,10 @@ class ThreadManager implements NewebObject {
           `[worker][${this.name}] no target specified for createThread`,
         );
       }
-      let worker: Worker | undefined = this.workersMap.get(to);
+      let worker: Worker | undefined = this.workersMap.get(payload.threadId);
       if (worker) {
         let result = this.createMessageResult("createThread", message, message.from, {
-          threadId: to,
+          threadId: payload.threadId,
         });
         return this.router(result);
       }
@@ -271,11 +259,12 @@ class ThreadManager implements NewebObject {
           config: this.config,
         },
       };
-      worker = new Worker(this.newebFactoryUrl, {
+      const options: NewebWorkerOptions = {
         name: message.command.thread,
         type: "module",
         credentials: this.config?.thread?.options?.credentials
-      });
+      };
+      worker = new Worker(this.newebFactoryUrl, options);
       worker.addEventListener(
         "message",
         this.bindedOnMessage,

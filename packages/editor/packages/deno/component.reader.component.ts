@@ -28,7 +28,8 @@ registerMethod(() => {
   scope: "host",
 });
 
-registerMethod((props: { color: string, text: string }) => {
+registerMethod((props) => {
+  if (!props || typeof props !== "object" || !("color" in props) || typeof props.color !== "string" || !("text" in props) || typeof props.text !== "string") throw new TypeError("Expected color and text");
   return `<div style="background-color: ${props.color}">${props.text}</div>`;
 }, {
   name: "getSourceCode",

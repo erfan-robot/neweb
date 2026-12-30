@@ -5,6 +5,7 @@ import type {
   SceneLoader,
   NewebObject,
   NewebSceneDef,
+  PathParams,
   ResourceLoader,
   LibraryLoader
 } from "./../index.ts";
@@ -70,6 +71,28 @@ export class NewebPathFactory implements NewebObject {
     );
     this.contextManager.root = root;
     return root;
+  }
+
+  buildDynamic(params: PathParams): NewebPath {
+    const app = this.contextManager.app;
+    const name = this.contextManager.nameFromNamespace(params.name, params.namespace, "path");
+    const url = new URL(params.url.href);
+    const existing = app.pathMap.get(name);
+    if (existing) {
+      if (existing.href !== url.href || (params.type !== undefined && existing.type !== params.type)) throw new Error(`Conflicting dynamic path: ${name}`);
+      return existing;
+    }
+    const byUrl = app.pathUrlMap.get(url.href);
+    if (byUrl) {
+      if (byUrl.name !== name || (params.type !== undefined && byUrl.type !== params.type)) throw new Error(`Conflicting dynamic path URL: ${url.href}`);
+      app.pathMap.set(name, byUrl);
+      return byUrl;
+    }
+    const path = new NewebPath(this.contextManager.createId(this), this.contextManager, this.resourceFactory,
+      this.sceneLoader, this.resourceLoader, this.libraryLoader, url, name, undefined, params.type);
+    app.pathMap.set(name, path);
+    app.pathUrlMap.set(url.href, path);
+    return path;
   }
 
   buildFromUrl(url: URL, name: string, sceneDef: NewebSceneDef): NewebPath {

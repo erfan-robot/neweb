@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c617-68c5-7e45-979b-ef1934dd26f9",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Verified WebSocket block: both frozen actual loopback tests red then green. Whitelist denied socket closes 1008; remote control frame denied and host remains alive; actual client handshake success false and missing method failure, both main maps clean. Local scoped client RPC only, engine-ID whitelist not authentication; host-to-client arbitrary RPC/public serving not implied. Combined all 33 named runtime cases green with no test/fixture type errors, frozen 104-module and all 102 engine TS roots strict zero. Full optional workspace blocked at missing deps.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T08:35:52.645Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c4cd-c32d-751b-8268-75f667b85d5d",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Verified round 2 block: same 104-module closure, 267 -> 257 strict diagnostics, exactly 10 removed and zero introduced. Shared scene URL resolver fixes absent path/base and inferred type bugs; frozen regression baseline 2 failures -> candidate 4/4 passed, no test-specific strict diagnostics. Previous 3 named runtime JUnit tests and scoped playground bootstrap green. Explicit UI callback props, resource optional main, primitive observable default, config initialized once, optional runtime key. Full NEWEB-3 remains todo; strict still 257.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T02:35:48.909Z"
+}

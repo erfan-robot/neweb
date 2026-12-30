@@ -13,7 +13,7 @@
   "acceptance": [
     {
       "text": "Document trust model and default permissions",
-      "met": false
+      "met": true
     },
     {
       "text": "Reject invalid/external paths and unauthorized RPC operations in tested boundary",
@@ -25,11 +25,11 @@
     },
     {
       "text": "No broad -A requirement for default example",
-      "met": false
+      "met": true
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:20:51.724Z",
-  "updatedAt": "2026-12-29T02:22:17.374Z",
+  "updatedAt": "2026-12-30T09:16:59.553Z",
   "why": "A local authoring environment must not expose untrusted code or files."
 }

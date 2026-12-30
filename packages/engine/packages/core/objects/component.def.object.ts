@@ -46,8 +46,10 @@ export class NewebComponentDef implements NewebObject {
     this.contextManager = contextManager;
     this.componentDef = componentDef;
     const component = componentDef.component;
-    this.name = component as string;
-    if (typeof component !== "string") {
+    if (typeof component === "string") {
+      this.name = component;
+      this.selector = component;
+    } else {
       this.name = this.contextManager.nameFromNamespace(component.name, component.namespace, "component");
       if (component.child) {
         this.selector = `${this.name}::select(${component.child})`;

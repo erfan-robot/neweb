@@ -25,7 +25,6 @@ import type {
   EntitySignalDef,
   SceneSignalDef,
   NewebPath,
-  Hooks,
   Class,
   FunctionComponent,
   LazyFunction,
@@ -37,7 +36,6 @@ import type {
   NewebLibraryFactory,
   NewebUiComponentFunction,
   NewebUiComponentFactory,
-  NewebUiComponentRenderer,
   NewebUid,
   ComponentType,
   ComponentDictionaryByType,
@@ -71,23 +69,30 @@ export class NewebComponentFactory implements NewebObject {
     const componentMeta = new NewebComponentMeta(this.contextManager.createId(this), this.contextManager, selector, name);
     componentMeta.componentUidMap = this.componentUidMap;
     componentMeta.componentDictionary = this.componentDictionaryByGroup;
+    componentMeta.checkBuild = this.checkBuild;
+    componentMeta.createSelectorString = this.selectorFromBuilder;
     return componentMeta;
   };
 
   public readonly newebComponentObjectFactory = (componentMeta: NewebComponentMeta) => {
     const component = new NewebComponentObject(this.contextManager.createId(this));
-    component.componentMeta = componentMeta;
-    component.componentConstructor = componentMeta.componentConstructor;
-    if (componentMeta.info) {
-      component.name = componentMeta.info.name;
-      component.namespace = componentMeta.info.namespace;
-      component.config = componentMeta.info.config;
-      component.runtime = componentMeta.info.runtime;
-      component.componentType = componentMeta.info.componentType;
-      component.info = componentMeta.info;
-    }
-    //component.info = componentMeta.info;
+    this.attachMetadata(component, componentMeta);
     return component;
+  }
+
+  private attachMetadata(component: NewebComponentObject, meta: NewebComponentMeta): void {
+    component.componentMeta = meta;
+    component.componentConstructor = meta.componentConstructor;
+    component.constructorName = typeof meta.componentConstructor === "function" ? meta.componentConstructor.name : undefined;
+    if (meta.info) {
+      component.name = meta.info.name;
+      component.namespace = meta.info.namespace;
+      component.config = meta.info.config;
+      component.runtime = meta.info.runtime ?? this.contextManager.runtime;
+      component.componentType = meta.info.componentType;
+      component.version = meta.info.version;
+      component.info = meta.info;
+    }
   }
 
   public readonly newebComponentObjectFactoryFromUid = (uid: string | number) => {
@@ -182,12 +187,13 @@ export class NewebComponentFactory implements NewebObject {
   public readonly componentDictionaryByType: ComponentDictionaryByType<ComponentType> = new Map();
 
   public app: NewebApp | undefined;
-  public toolFactory: NewebToolFactory;
+  public toolFactory: NewebToolFactory | undefined;
 
 
   private contextManager: NewebContextManager;
   private logger: Logger;
   private waitingForUid: Map<NewebUid, Set<NewebComponentObject>> = new Map();
+  private readyQueue = new Set<NewebComponentObject>();
   private connections: Set<NewebComponentConnection> = new Set();
   private componentUidMap: Map<NewebUid, NewebComponentObject> = new Map();
   private observableFactory: NewebObservableFactory;
@@ -197,7 +203,6 @@ export class NewebComponentFactory implements NewebObject {
 
   private libraryFactory: NewebLibraryFactory;
   private uiComponentFactory: NewebUiComponentFactory;
-  private uiComponentRenderer: NewebUiComponentRenderer;
   private static readonly parentSelectorMatcher: RegExp = /^([^\:]+)::/;
   private static readonly childSelectorMatcher: RegExp = /::select\(([^)]+)\)/;
 
@@ -224,8 +229,12 @@ export class NewebComponentFactory implements NewebObject {
   async registerConnection(connection: NewebComponentConnection) {
     try {
       if (this.connections.has(connection)) return;
-      this.connections.add(connection);
       const api = await connection.load();
+      if (!api) {
+        this.logger.warn("component API could not be loaded", connection.path.href);
+        return;
+      }
+      this.connections.add(connection);
       const { component: mainComponent, config } = api.mainComponent;
       if (!mainComponent) return;
       if (config.runtime && config.runtime !== this.contextManager.runtime) return;
@@ -246,6 +255,7 @@ export class NewebComponentFactory implements NewebObject {
       let info = connection.createInfo(config.name);
       mainComponentMeta.info = info;
       mainComponentMeta.connection = connection;
+      mainComponentMeta.componentPath = connection.path.href;
       mainComponentMeta.componentConstructor = mainComponent;
       mainComponentMeta.methods = connection.methods;
       if (config.info) {
@@ -276,11 +286,12 @@ export class NewebComponentFactory implements NewebObject {
         componentMeta.info = childInfo;
         componentMeta.componentConstructor = component;
         componentMeta.connection = connection;
+        componentMeta.componentPath = connection.path.href;
         componentMeta.mainComponent = mainComponentMeta;
-        if (childConfig.info) {
+        if (childConfig?.info) {
           componentMeta.metaInfo = childConfig.info;
         }
-        if (childConfig.groups) {
+        if (childConfig?.groups) {
           this.addToGroupDictionary(childConfig.groups, componentMeta);
         }
         dictionary.set(componentSelector, componentMeta);
@@ -298,7 +309,7 @@ export class NewebComponentFactory implements NewebObject {
       this.logger.warn(`UI Component ${componentSelector} is already registered`, component);
       return;
     }
-    this.getDictionary("ui").set(componentSelector, component as unknown as NewebComponentMeta);
+    this.uiComponentMap.set(componentSelector, component);
   }
 
   public createMeta(component: ComponentBuilder, type?: ComponentType) {
@@ -319,7 +330,7 @@ export class NewebComponentFactory implements NewebObject {
         componentName = this.contextManager.nameFromNamespace(component.name, component.namespace, "component");
       }
     }
-    meta = new NewebComponentMeta(this.contextManager.createId(this), this.contextManager, componentSelctor, componentName);
+    meta = this.newebComponentMetaFactory(componentSelctor, componentName);
     dictionary.set(componentSelctor, meta);
     return meta;
   }
@@ -330,84 +341,62 @@ export class NewebComponentFactory implements NewebObject {
     componentDef: NewebComponentDef,
     componentMeta: NewebComponentMeta
   ): Promise<NewebComponentObject | undefined> {
-    let connection: NewebComponentConnection | undefined = componentMeta.connection;
-    if (!connection) {
-      return;
-    }
+    const connection = componentMeta.connection;
+    const api = connection?.componentApi;
+    const info = componentMeta.info;
+    const componentConstructor = componentMeta.componentConstructor;
+    if (!api || !info || !componentConstructor) return;
 
-    let component: NewebComponentObject;
-    let uid: string | number | undefined = componentDef.uid;
-    if (uid) {
-      component = this.componentUidMap.get(uid);
-    }
+    const uid = componentDef.uid;
+    let component = uid !== undefined ? this.componentUidMap.get(uid) : undefined;
+    const newlyAllocated = !component;
     if (!component) {
       component = this.newebComponentObjectFactory(componentMeta);
-      if (uid) {
+      if (uid !== undefined) {
         component.uid = uid;
         this.componentUidMap.set(uid, component);
       }
     }
 
+    this.attachMetadata(component, componentMeta);
     component.scene = scene;
     component.entity = entity;
     component.componentDef = componentDef;
-    const info = componentMeta.info;
     component.info = info;
 
+    let connected = false;
     try {
       const componentConnection = this.createConnection(scene, entity, componentDef, component, componentMeta);
-      const api = connection.componentApi;
-      let componentInstance: Hooks;
       componentConnection.lazyHooks = {
-        onInit: (callback) => component.onInit = () => {
-          try {
-            callback();
-            component.onInit = undefined;
-          } catch (error) {
-            this.logger.error("onInit failed", component.name, error);
-          }
+        onInit: callback => component.onInit = async () => {
+          try { await callback(); } finally { component.onInit = undefined; }
         },
-        onReady: (callback) => component.onReady = () => {
-          try {
-            callback();
-            component.onReady = undefined;
-          } catch (error) {
-            this.logger.error("onReady failed", component.name, error);
-          }
+        onReady: callback => component.onReady = async () => {
+          try { await callback(); } finally { component.onReady = undefined; }
         },
-        onDestroy: (callback) => component.onDestroy = () => {
-          try {
-            callback();
-            component.onDestroy = undefined;
-          } catch (error) {
-            this.logger.error("onDestroy failed", component.name, error);
-          }
+        onDestroy: callback => component.onDestroy = async () => {
+          try { await callback(); } finally { component.onDestroy = undefined; }
         },
-      }
+      };
       api.connect(componentConnection);
+      connected = true;
 
-      const componentConstructor = componentMeta.componentConstructor;
       component.componentConstructor = componentConstructor;
       switch (info.componentType) {
         case "Class": {
-          componentInstance = new (componentConstructor as Class)();
-          if (componentInstance.onInit) {
-            if (isPromiseLike(componentInstance.onInit)) {
-              component.lazy.onInit = true;
-            }
-            component.onInit = componentInstance.onInit.bind(componentInstance);
+          const componentInstance: unknown = new (componentConstructor as Class)();
+          if (typeof componentInstance !== "object" || componentInstance === null) {
+            throw new Error("Class component must construct an object");
           }
-          if (componentInstance.onReady) {
-            if (isPromiseLike(componentInstance.onReady)) {
-              component.lazy.onReady = true;
-            }
-            component.onReady = componentInstance.onReady.bind(componentInstance);
-          }
-          if (componentInstance.onDestroy) {
-            if (isPromiseLike(componentInstance.onDestroy)) {
-              component.lazy.onDestroy = true;
-            }
-            component.onDestroy = componentInstance.onDestroy.bind(componentInstance);
+          for (const hookName of ["onInit", "onReady", "onDestroy"] as const) {
+            const hook: unknown = Reflect.get(componentInstance, hookName);
+            if (hook === undefined) continue;
+            if (typeof hook !== "function") throw new Error(`Invalid component hook: ${hookName}`);
+            component.lazy[hookName] = isPromiseLike(hook);
+            component[hookName] = () => {
+              const result: unknown = Reflect.apply(hook, componentInstance, []);
+              if (isPromiseLike(result)) return result;
+            };
           }
           component.ref = componentInstance;
           break;
@@ -425,22 +414,29 @@ export class NewebComponentFactory implements NewebObject {
           throw new Error("unknown component type");
         }
       }
-      api.disconnect();
-
       if (componentMeta.methods && componentMeta.methods.size) {
         this.rpcFactory.registerComponentMeta(componentMeta);
       }
 
       componentMeta.componentsById.set(component.id, component);
-      if (uid) {
+      if (uid !== undefined) {
         this.updateWaitingForComponent(uid);
       }
-
+      return component;
     } catch (error) {
       this.logger.warn("building component failed", info.name, info, error);
+      try {
+        if (component.onDestroy) await component.onDestroy();
+      } catch (cleanupError) {
+        this.logger.error("failed component cleanup", cleanupError);
+      }
+      if (newlyAllocated && uid !== undefined && this.componentUidMap.get(uid) === component) {
+        this.componentUidMap.delete(uid);
+      }
+      return undefined;
+    } finally {
+      if (connected) api.disconnect();
     }
-
-    return component;
   }
 
   private addToGroupDictionary(groups: string[], componentMeta: NewebComponentMeta) {
@@ -454,28 +450,27 @@ export class NewebComponentFactory implements NewebObject {
     }
   }
 
-  private async updateWaitingForComponent(uid: string | number) {
-    const waitingSet = this.waitingForUid.get(uid);
-    if (waitingSet && waitingSet.size) {
-      for (const waitingComponent of waitingSet) {
-        const waitingComponentSet = this.waitingForUidComponentMap.get(waitingComponent);
-        if (!waitingComponentSet) {
-          this.logger.warn("waiting for component missing", waitingComponent);
-          continue;
-        }
-        waitingComponentSet.delete(uid);
-        if (waitingComponentSet.size !== 0) continue;
-        if (waitingComponent?.onReady) {
-          if (waitingComponent.lazy.onReady) {
-            await waitingComponent.onReady();
-          } else {
-            waitingComponent.onReady();
-          }
-        }
-        this.waitingForUidComponentMap.delete(waitingComponent);
+  private updateWaitingForComponent(uid: string | number): void {
+    for (const waiting of this.waitingForUid.get(uid) ?? []) {
+      const remaining = this.waitingForUidComponentMap.get(waiting);
+      if (!remaining) continue;
+      remaining.delete(uid);
+      if (!remaining.size) {
+        this.waitingForUidComponentMap.delete(waiting);
+        this.readyQueue.add(waiting);
       }
     }
     this.waitingForUid.delete(uid);
+  }
+
+  async finishReady(created: Iterable<NewebComponentObject>): Promise<void> {
+    for (const component of new Set([...this.readyQueue, ...created])) {
+      if (this.waitingForUidComponentMap.has(component)) continue;
+      this.readyQueue.delete(component);
+      if (component.ready) continue;
+      await component.onReady?.();
+      component.ready = true;
+    }
   }
 
   private createConnection(
@@ -486,18 +481,22 @@ export class NewebComponentFactory implements NewebObject {
     componentMeta: NewebComponentMeta,
   ) {
     const app = this.contextManager.app;
+    const info = componentMeta.info;
+    if (!info) throw new Error("Component metadata has not been loaded");
     let metaInfo = componentMeta.metaInfo;
     if (!metaInfo) {
       componentMeta.metaInfo = {
         type: "auto",
-        componentType: component.info.componentType,
+        componentType: info.componentType,
         injects: {},
         uses: {}
       }
       metaInfo = componentMeta.metaInfo;
     }
+    const injects = metaInfo.type === "auto" ? (metaInfo.injects ??= {}) : undefined;
+    const uses = metaInfo.type === "auto" ? (metaInfo.uses ??= {}) : undefined;
     const inject = <T extends InjectTypes>(type: T): InjectResult<T> => {
-      if (metaInfo.type === "auto") metaInfo.injects[type] = true;
+      if (injects) injects[type] = true;
       switch (type) {
         case "app": {
           return app as InjectResult<T>;
@@ -507,7 +506,8 @@ export class NewebComponentFactory implements NewebObject {
           return logger as InjectResult<T>;
         }
         case "tool": {
-          return this.toolFactory.buildTool(componentMeta.info, scene) as InjectResult<T>;
+          if (!this.toolFactory) throw new Error("Tool factory has not been attached");
+          return this.toolFactory.buildTool(info, scene) as InjectResult<T>;
         }
         case "meta": {
           return componentMeta as InjectResult<T>;
@@ -534,28 +534,29 @@ export class NewebComponentFactory implements NewebObject {
       }
     }
     const getComponent: FindComponent = <T extends GetComponentParam>(componentBuilder: T): FindComponentReturnType<T> => {
-      if (metaInfo.type === "auto") metaInfo.uses.getComponent = true;
+      if (uses) uses.getComponent = true;
       switch (componentBuilder.by) {
         case "uid": {
-          let componentObject = this.componentUidMap.get(componentBuilder.uid);
-          if (componentObject) return componentObject as FindComponentReturnType<T>;
-          componentObject = this.newebComponentObjectFactoryFromUid(componentBuilder.uid);
-          this.componentUidMap.set(componentBuilder.uid, componentObject);
-          if (!componentObject.componentConstructor) {
-            const waitingSet = this.waitingForUid.get(componentBuilder.uid);
-            if (waitingSet) {
-              waitingSet.add(componentObject);
-            } else {
-              this.waitingForUid.set(componentBuilder.uid, new Set([component]));
-            }
-            const waitingComponent = this.waitingForUidComponentMap.get(componentObject);
-            if (waitingComponent) {
-              waitingComponent.add(componentBuilder.uid);
-            } else {
-              this.waitingForUidComponentMap.set(component, new Set([componentBuilder.uid]));
-            }
+          let target = this.componentUidMap.get(componentBuilder.uid);
+          if (!target) {
+            target = this.newebComponentObjectFactoryFromUid(componentBuilder.uid);
+            this.componentUidMap.set(componentBuilder.uid, target);
           }
-          return component as FindComponentReturnType<T>;
+          if (!target.componentConstructor) {
+            let waiters = this.waitingForUid.get(componentBuilder.uid);
+            if (!waiters) {
+              waiters = new Set();
+              this.waitingForUid.set(componentBuilder.uid, waiters);
+            }
+            waiters.add(component);
+            let remaining = this.waitingForUidComponentMap.get(component);
+            if (!remaining) {
+              remaining = new Set();
+              this.waitingForUidComponentMap.set(component, remaining);
+            }
+            remaining.add(componentBuilder.uid);
+          }
+          return target as FindComponentReturnType<T>;
         }
         case "group": {
           return this.componentDictionaryByGroup.get(componentBuilder.group) as FindComponentReturnType<T>;
@@ -584,19 +585,21 @@ export class NewebComponentFactory implements NewebObject {
       return this.rpcFactory.build(method, params);
     };
     const getResource: ConnectionApi["getResource"] = (resourceDefConfig) => {
-      if (metaInfo.type === "auto") metaInfo.uses.getResource = true;
-      return this.resourceFactory.getResource(scene, entity, resourceDefConfig);
+      if (uses) uses.getResource = true;
+      const resource = this.resourceFactory.getResource(scene, entity, resourceDefConfig);
+      if (!resource) throw new Error(`Resource not configured: ${resourceDefConfig.name}`);
+      return resource;
     };
     const createInput: ConnectionApi["createInput"] = (inputBuilder, params) => {
-      if (metaInfo.type === "auto") metaInfo.uses.inputs = true;
+      if (uses) uses.inputs = true;
       let inputName: string;
       if (typeof inputBuilder !== "string") {
         inputName = this.contextManager.nameFromNamespace(inputBuilder.name, inputBuilder.namespace, "input");
       } else {
         inputName = this.contextManager.nameParser(inputBuilder);
       }
-      let data = params.data;
-      let scope = params.scope ?? "scene";
+      let data = params?.data;
+      let scope = params?.scope ?? "scene";
       let overwrite: EntityInputDef | SceneInputDef | undefined;
       overwrite = scene.sceneDef.inputByName(inputName);
       const entityOverwrite = entity.entityDef.inputByName(inputName);
@@ -666,15 +669,15 @@ export class NewebComponentFactory implements NewebObject {
       return input;
     }
     const createEvent: ConnectionApi["createEvent"] = (eventBuilder, params) => {
-      if (metaInfo.type === "auto") metaInfo.uses.events = true;
+      if (uses) uses.events = true;
       let eventName: string;
       if (typeof eventBuilder !== "string") {
         eventName = this.contextManager.nameFromNamespace(eventBuilder.name, eventBuilder.namespace, "event");
       } else {
         eventName = this.contextManager.nameParser(eventBuilder);
       }
-      let data = params.data;
-      let scope = params.scope ?? "scene";
+      let data = params?.data;
+      let scope = params?.scope ?? "scene";
       let overwrite: EntityEventDef | SceneEventDef | undefined;
       overwrite = scene.sceneDef.eventByName(eventName);
       const entityOverwrite = entity.entityDef.eventByName(eventName);
@@ -736,15 +739,15 @@ export class NewebComponentFactory implements NewebObject {
       return event;
     }
     const createSignal: ConnectionApi["createSignal"] = (signalBuilder, params) => {
-      if (metaInfo.type === "auto") metaInfo.uses.signals = true;
+      if (uses) uses.signals = true;
       let signalName: string;
       if (typeof signalBuilder !== "string") {
         signalName = this.contextManager.nameFromNamespace(signalBuilder.name, signalBuilder.namespace, "signal");
       } else {
         signalName = this.contextManager.nameParser(signalBuilder);
       }
-      let data = params.data;
-      let scope = params.scope ?? "scene";
+      let data = params?.data;
+      let scope = params?.scope ?? "scene";
       let overwrite: EntitySignalDef | SceneSignalDef | undefined;
       overwrite = scene.sceneDef.signalByName(signalName);
       const entityOverwrite = entity.entityDef.signalByName(signalName);
@@ -794,7 +797,7 @@ export class NewebComponentFactory implements NewebObject {
       return signal;
     }
     const createPath: ConnectionApi["createPath"] = (params) => {
-      return undefined as NewebPath;
+      return this.contextManager.createPath(params);
     };
     const componentConnection: ConnectionApi = {
       inject,

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c4d0-c947-7cab-91d7-d08480560434",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Verified round 2 scene block: 257 -> 208 strict diagnostics, exactly 49 removed/0 new, unchanged 104-module release closure. Declared inputs/events/signals previously created without being inserted into scope maps, and string component selectors were uninitialized. Shared typed registration now stores scope values; actual frozen two-component integration test failed before and now verifies all scene/app/thread inputs/events/signals, two distinct selectors, both destroy hooks exactly once. Missing child failure releases registry; 2/2 new scene tests, prior 4/4 path contracts and 3/3 legacy runtime tests pass. No new test diagnostics. Full ticket stays todo: 208 strict errors remain.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T02:39:07.079Z"
+}

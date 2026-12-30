@@ -23,7 +23,7 @@ export function newebRuntimeDetection(runtimeKey?: string): Runtime {
     ) {
       return "worker";
     }
-    if (typeof (runtime as unknown as any)[runtimeKey] !== "undefined") {
+    if (runtimeKey !== undefined && typeof Reflect.get(globalThis, runtimeKey) !== "undefined") {
       return "maintained";
     }
     return "unknown";

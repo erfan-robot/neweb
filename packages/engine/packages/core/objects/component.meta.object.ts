@@ -43,20 +43,20 @@ export class NewebComponentMeta implements NewebObject, SerializedComponent {
 
   public readonly id: number = 0;
 
-  public componentPath: string;
-  public info: SerializedComponentInfo;
-  public metaInfo: NewebComponentMetaInfo;
+  public componentPath?: string;
+  public info?: SerializedComponentInfo;
+  public metaInfo?: NewebComponentMetaInfo;
   public componentsById: Map<number, NewebComponentObject> = new Map();
   public connection: NewebComponentConnection | undefined;
-  public componentConstructor: NewebComponent;
+  public componentConstructor?: NewebComponent;
   public mainComponent: NewebComponentMeta | undefined;
-  public componentDictionary: ComponentDictionaryByGroup;
-  public componentUidMap: Map<string | number, NewebComponentObject>;
+  public componentDictionary: ComponentDictionaryByGroup = new Map();
+  public componentUidMap: Map<string | number, NewebComponentObject> = new Map();
   public methods: Set<RpcMethod> | undefined;
 
-  public onBuild: (component: NewebComponentMeta, config?: CreateRpcCallConfig) => Promise<NewebComponentObject | undefined>;
-  public checkBuild: (component: NewebComponentMeta, config?: CreateRpcCallConfig) => boolean;
-  public createSelectorString: (selector: ComponentSelectorString) => string;
+  public onBuild?: (component: NewebComponentMeta, config?: CreateRpcCallConfig) => Promise<NewebComponentObject | undefined>;
+  public checkBuild?: (component: NewebComponentMeta, config?: CreateRpcCallConfig) => boolean;
+  public createSelectorString?: (selector: ComponentSelectorString) => string;
   private logger: Logger;
 
   constructor(
@@ -72,8 +72,8 @@ export class NewebComponentMeta implements NewebObject, SerializedComponent {
   }
 
   async build<T>(config?: CreateRpcCallConfig): Promise<T | undefined> {
-    if (!this.checkBuild(this, config) || !this.onBuild) return;
-    if (config.local) {
+    if (!this.onBuild || (this.checkBuild && !this.checkBuild(this, config))) return;
+    if (config?.local) {
       if (!this.connection) {
         this.logger.debug("No connection available for local build");
         return;
@@ -81,7 +81,7 @@ export class NewebComponentMeta implements NewebObject, SerializedComponent {
     }
     const buildInfo = await this.onBuild(this, config);
     if (buildInfo) {
-      if (buildInfo.uid) {
+      if (buildInfo.uid !== undefined) {
         this.componentUidMap.set(buildInfo.uid, buildInfo);
       }
       this.componentsById.set(buildInfo.id, buildInfo);
@@ -93,7 +93,7 @@ export class NewebComponentMeta implements NewebObject, SerializedComponent {
     let component: NewebComponentObject | undefined;
     try {
       const { uid } = params;
-      if (uid) {
+      if (uid !== undefined) {
         component = this.componentUidMap.get(uid);
       }
       if (component && component.onDestroy) {
@@ -109,7 +109,7 @@ export class NewebComponentMeta implements NewebObject, SerializedComponent {
   ref<T>(params?: ComponentMetaRefParams): T | undefined {
     if (!params) return this.componentConstructor as T;
     const { uid, group } = params;
-    if (uid) {
+    if (uid !== undefined) {
       return this.componentUidMap.get(uid) as T;
     } else if (group) {
       return this.componentDictionary.get(group) as T;

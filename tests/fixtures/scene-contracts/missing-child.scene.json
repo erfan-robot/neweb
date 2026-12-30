@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "type": "parent",
+  "name": "missingchild",
+  "paths": [
+    {
+      "name": "missing",
+      "href": "absent.scene.json",
+      "type": "scene"
+    }
+  ]
+}

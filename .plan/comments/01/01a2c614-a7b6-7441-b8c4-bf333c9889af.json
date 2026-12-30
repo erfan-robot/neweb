@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c614-a7b6-7441-b8c4-bf333c9889af",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Verified timeout block: two frozen request lifecycle cases baseline red then green. Configurable bounded pending result timeout, reject mismatched result action, ignore late result, shutdown fails and clears pending timers; incoming Worker requests do not collide with root outgoing slots, network bridge uses independent correlation. Combined 31 named cases pass incl real two-worker HTTP; strict-zero frozen closure maintained. Browser proof fixture prepared; Safari WebDriver disabled and native access timed out twice, no actual browser run.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T08:32:52.151Z"
+}

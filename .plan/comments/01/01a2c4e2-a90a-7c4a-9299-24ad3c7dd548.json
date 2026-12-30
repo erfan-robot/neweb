@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c4e2-a90a-7c4a-9299-24ad3c7dd548",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Verified round 2 communication block: two frozen request-result regressions failed before and now pass (correlated numeric sync ID zero preserved, actual local missing method fails, both late and pending observers settle without terminal overwrite). All 17 named runtime cases and scoped bootstrap pass in bounded offline container. Exact 104-module strict audit: 104 to 73, 31 diagnostics eliminated, zero new. Still unverified cross-worker/server/browser transport and remaining strict errors; NEWEB-3 remains todo.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T02:58:38.474Z"
+}

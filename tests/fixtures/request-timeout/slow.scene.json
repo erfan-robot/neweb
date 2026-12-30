@@ -1,0 +1,1 @@
+{"version":"1.0.0","type":"parent","name":"slow-scene","config":{"requestTimeoutMs":80},"paths":[{"name":"slowcheck","href":"slow.component.ts"}],"entities":[{"components":[{"component":"slowcheck::default"}]}]}

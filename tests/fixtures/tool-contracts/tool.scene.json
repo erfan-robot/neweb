@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "type": "parent",
+  "name": "tool-scene",
+  "paths": [
+    {
+      "name": "toolcheck",
+      "href": "tool.component.ts"
+    }
+  ],
+  "entities": [
+    {
+      "components": [
+        {
+          "component": "toolcheck::default"
+        }
+      ]
+    }
+  ]
+}

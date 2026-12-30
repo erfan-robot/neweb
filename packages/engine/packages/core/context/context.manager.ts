@@ -9,6 +9,7 @@ import type {
   NewebFactory,
   UUIDDef,
   NewebPath,
+  PathParams,
   NewebOptions,
   NewebServerClientCommunication,
   LoggerOptions,
@@ -119,7 +120,7 @@ export class NewebContextManager implements NewebObject {
 
   public fileExtensions: SceneConfigParent["fileExtensions"] | undefined;
   public newebFactory: NewebFactory;
-  public root: NewebPath;
+  public root: NewebPath | undefined;
 
   public readonly engineId: UUIDDef;
   public readonly app: NewebApp;
@@ -313,6 +314,10 @@ export class NewebContextManager implements NewebObject {
     this.componentFactory.toolFactory = this.toolFactory;
   }
 
+  createPath(params: PathParams): NewebPath {
+    return this.pathFactory.buildDynamic(params);
+  }
+
   async buildRoot(url: URL) {
     if (this.app.pathUrlMap.has(url.href)) {
       this.logger.warn("url is already loaded", url.href);
@@ -334,38 +339,55 @@ export class NewebContextManager implements NewebObject {
   }
 
   async destroy() {
+    this.communication.close();
     this.workerFactory.destroy();
+    this.serverClientCommunication.httpConnection.close();
+    this.serverClientCommunication.websocketConnection.close();
     const errors: Error[] = [];
     try {
       for (const scene of this.app.sceneMap.values()) {
         this.logger.debug("destroying scene started", scene.name);
-        await this.sceneFactory.destroyScene(scene);
+        errors.push(...await this.sceneFactory.destroyScene(scene));
         this.logger.debug("destroying scene finished", scene.name);
       }
     } catch (e) {
       this.logger.error("error while destroy", e);
       errors.push(e as Error);
+    } finally {
+      const persistent=new Set([...this.app.scene.components.values(),...this.app.components.values()]);
+      for(const component of persistent){
+        try{await component.onDestroy?.();}catch(cause){errors.push(cause instanceof Error?cause:new Error(String(cause)));}
+        finally{component.onDestroy=undefined;component.ready=false;component.componentMeta?.componentsById.delete(component.id);}
+      }
+      this.app.sceneMap.clear();
+      for (const scope of [this.app, this.app.scene]) {
+        for (const connection of scope.connections.values()) connection.destroy();
+        scope.connections.clear();
+        for(const resource of scope.resources.values()) resource.destroy();
+        scope.resources.clear();
+        for(const values of [scope.inputs,scope.events,scope.signals]){for(const observable of values.values())observable.destroy();values.clear();}
+        scope.components.clear();
+      }
     }
     return errors.length ? errors : undefined;
   }
 
   getFileExtension(href: string, fileExtensions: SceneConfigParent["fileExtensions"]): string {
-    const { extension, modify } = fileExtensions;
-    if (modify) {
-      if (modify.replace) {
-        href = extension.replace(modify.replace[0], modify.replace[1]);
-      } else {
-        href = `${modify.pre ?? ""}${extension}${modify.post ?? ""}`;
-      }
+    let extension = fileExtensions?.extension;
+    if (!extension) return href;
+    const modify = fileExtensions?.modify;
+    if (modify?.replace !== undefined) {
+      extension = typeof modify.replace === "string"
+        ? modify.replace : extension.replace(modify.replace[0], modify.replace[1]);
+    } else if (modify) {
+      extension = `${modify.pre ?? ""}${extension}${modify.post ?? ""}`;
     }
-    if (extension) {
-      // Ersetze .ts, .tsx, .js, .jsx am Ende durch das gewünschte extension
-      if (/\.(ts|tsx|js|jsx)$/.test(href)) {
-        href = href.replace(/\.(ts|tsx|js|jsx)$/, extension.startsWith('.') ? extension : `.${extension}`);
-      } else {
-        href = href + (extension.startsWith('.') ? extension : `.${extension}`);
-      }
-    }
-    return href;
+    if (!extension) return href;
+    const suffix = extension.startsWith(".") ? extension : "." + extension;
+    const boundary = href.search(/[?#]/);
+    const path = boundary >= 0 ? href.slice(0, boundary) : href;
+    const tail = boundary >= 0 ? href.slice(boundary) : "";
+    const changed = /\.(ts|tsx|js|jsx)$/.test(path) ? path.replace(/\.(ts|tsx|js|jsx)$/, suffix) : path + suffix;
+    return changed + tail;
   }
 }

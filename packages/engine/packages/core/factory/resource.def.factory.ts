@@ -17,7 +17,7 @@ export class NewebResourceDefFactory implements NewebObject {
     return NewebResourceDefFactory.objectName;
   }
 
-  public resourceFactory: NewebResourceFactory;
+  public resourceFactory: NewebResourceFactory | undefined;
   public readonly id: number = 0;
 
   private resourceDataMap = new Map<string, ResourceDataDef>();

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c63d-11ab-71cc-a25f-8962d1a3b904",
+  "ticketId": "01a2bf99-b63e-71ba-a629-4271ed2096ec",
+  "body": "Independent runtime tests: two sequential engines, missing/duplicate configured components and once-only hooks, listener detachment and Worker shutdown. Input precedence/order breadth still requires explicit dedicated proof. No closure until final review.",
+  "author": "Dot",
+  "createdAt": "2026-12-30T09:17:00.715Z"
+}

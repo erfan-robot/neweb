@@ -1,4 +1,4 @@
-import type { NewebContextManager, Logger, NewebObject, SceneConfig } from "../index.ts";
+import type { NewebContextManager, Logger, NewebObject, SceneConfig, NewebWorkerOptions } from "../index.ts";
 import type { EventProvider, NewebCommunication } from "../objects/index.ts";
 import { NewebWorkerConnection } from "../objects/index.ts";
 import { threadManager } from "../thread/index.ts";
@@ -18,7 +18,7 @@ export class NewebWorkerFactory implements NewebObject {
     return !!this.worker;
   }
 
-  public communication: NewebCommunication;
+  public communication: NewebCommunication | undefined;
   public readonly threadManagerName: string;
   public readonly id: number = 0;
   public readonly workerConnection: NewebWorkerConnection;
@@ -48,11 +48,12 @@ export class NewebWorkerFactory implements NewebObject {
   async build(): Promise<NewebWorkerConnection> {
     if (this.worker) return this.workerConnection;
     this.logger.debug("create ThreadManager Worker");
-    const worker = new Worker(this.threadManager.url, {
+    const options: NewebWorkerOptions = {
       name: this.threadManager.threadName,
       type: "module",
       credentials: this.contextManager.config.credentials
-    });
+    };
+    const worker = new Worker(this.threadManager.url, options);
     this.worker = worker;
     this.workerConnection.setProvider(worker);
     this.workerConnection.communication = this.contextManager.communication;

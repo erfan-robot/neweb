@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c5fe-0769-7653-acd5-5f8cf5b3e281",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Dynamic createPath no longer a stub: actual frozen component test failed before and now returns real deduplicated path registered by name/URL and loads expected module export 42. Strict 2 to 1, same closure, zero new. Combined all 27 named tests green with no test/fixture type errors. Remaining worker listener type and actual transport/workspace evidence open.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T08:08:09.321Z"
+}

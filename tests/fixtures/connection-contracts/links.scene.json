@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "type": "parent",
+  "name": "connection-links",
+  "paths": [
+    {
+      "name": "links",
+      "href": "links.component.ts"
+    }
+  ],
+  "entities": [
+    {
+      "uid": "links",
+      "components": [
+        {
+          "component": "links::default"
+        }
+      ],
+      "connections": [
+        {
+          "name": "write",
+          "scope": "entity",
+          "from": {
+            "type": "event",
+            "name": "source"
+          },
+          "to": {
+            "type": "input",
+            "name": "sink"
+          },
+          "stream": "write"
+        },
+        {
+          "name": "sync",
+          "scope": "entity",
+          "from": {
+            "type": "event",
+            "name": "sync.a"
+          },
+          "to": {
+            "type": "event",
+            "name": "sync.b"
+          },
+          "stream": "sync"
+        },
+        {
+          "name": "read",
+          "scope": "entity",
+          "from": {
+            "type": "event",
+            "name": "read.a"
+          },
+          "to": {
+            "type": "event",
+            "name": "read.b"
+          },
+          "stream": "read"
+        },
+        {
+          "name": "signal",
+          "scope": "entity",
+          "from": {
+            "type": "event",
+            "name": "source"
+          },
+          "to": {
+            "type": "signal",
+            "name": "sink.signal"
+          },
+          "stream": "write"
+        }
+      ]
+    }
+  ]
+}

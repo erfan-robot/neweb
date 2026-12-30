@@ -13,6 +13,8 @@ import type {
   NewebServerClientCommunication,
 } from "./../index.d.ts";
 
+import { isEngineId, isRpcCallMessage, isRpcResultMessage, isHostMethodResponse } from "../thread/event.type.ts";
+
 export class NewebHttpConnection implements NewebObject {
   public static objectName: string = "NewebHttpConnection";
 
@@ -53,26 +55,20 @@ export class NewebHttpConnection implements NewebObject {
           }
           return new Response(null, this.header);
         case "POST": {
-          const body: {
-            from: UUIDDef;
-            command: {
-              sync?: NewebEventSync;
-            }
-          } = await request.json();
-          if (!this.communication.clients.has(body.from)) {
-            return this.sendResponse(request, new Response(null, { status: 405 }));
+          const body: unknown = await request.json();
+          if (!this.communication.isHost || !isRpcCallMessage(body) || !isEngineId(body.to)) {
+            return this.sendResponse(request, new Response(null, { status: 400 }));
           }
-          const result = this.communication.emit(body as unknown as NewebMessage<any>);
-          let response = this.responseFromResult(result);
-          if (response) {
-            return this.sendResponse(request, response);
+          if (!this.communication.clients.has(body.from) || !this.communication.clientGuard({ engineId: body.from })) {
+            return this.sendResponse(request, new Response(null, { status: 403 }));
           }
-          await result.onComplete();
-          response = this.responseFromResult(result);
-          if (response) {
-            return this.sendResponse(request, response);
-          }
-          return this.sendResponse(request, new Response(null, { status: 500 }));
+          // Allocate an internal correlation ID, independent of untrusted per-client IDs.
+          const result = await this.communication.callExposedMethod(body.command,body.to);
+          const envelope: NewebMessage<"result"> = {
+            from: this.communication.engineId, to: body.from, sync: body.sync,
+            command: {action:"result",resultAction:"callMethod",data:result.data,errors:result.error},
+          };
+          return this.sendResponse(request, new Response(JSON.stringify(envelope), this.header));
         }
         case "GET": {
           const url = new URL(request.url);
@@ -80,20 +76,18 @@ export class NewebHttpConnection implements NewebObject {
           if (!params) {
             return this.sendResponse(request, new Response(null, { status: 405 }));
           }
-          let client: HostConnectionGuard = {
-            engineId: params.get("engineId") as UUIDDef,
-          };
-          if (!client || !client.engineId) {
+          const engineId = params.get("engineId");
+          if (!this.communication.isHost || !isEngineId(engineId)) {
             return this.sendResponse(request, new Response(null, { status: 405 }));
           }
+          const client: HostConnectionGuard = { engineId };
           const valid = this.communication.clientGuard(client);
           if (!valid) {
             this.logger.warn("[guard-block]", request);
             return this.sendResponse(request, new Response(null, { status: 405 }));
           }
           this.communication.clients.set(client.engineId, Date.now());
-          let methods = { ...this.rpcFactory.remoteMethods };
-          methods[this.communication.engineId] = this.rpcFactory.hostMethods;
+          const methods = this.communication.exposedMethods();
           return this.sendResponse(request, new Response(JSON.stringify({
             engineId: this.communication.engineId,
             methods
@@ -111,11 +105,18 @@ export class NewebHttpConnection implements NewebObject {
   public readonly name: string;
   public readonly id: number = 0;
 
-  public communication: NewebServerClientCommunication;
+  private _communication?: NewebServerClientCommunication;
+  set communication(value: NewebServerClientCommunication) { this._communication=value; }
+  get communication(): NewebServerClientCommunication {
+    if (!this._communication) throw new Error("HTTP communication has not been attached");
+    return this._communication;
+  }
   public isConnected = false;
 
   private initilizing = false;
-  private hostId: UUIDDef;
+  private hostId?: UUIDDef;
+  private stopped = false;
+  private connectionAttempt?: Promise<void>;
 
   private readonly contextManager: NewebContextManager;
   private readonly rpcFactory: NewebRpcFactory;
@@ -135,79 +136,53 @@ export class NewebHttpConnection implements NewebObject {
   }
 
   init() {
-    if (this.initilizing) return;
-    this.initilizing = true;
+    if (this.initilizing || this.isConnected) return;
+    this.stopped=false;
+    this.initilizing=true;
+    this.connectionAttempt=this.connectToHost().finally(()=>{this.initilizing=false;});
+  }
+
+  async whenReady(): Promise<boolean> {
+    if (!this.isConnected && !this.connectionAttempt) this.init();
+    await this.connectionAttempt;
+    return this.isConnected;
+  }
+
+  supportsHostTarget(target: UUIDDef): boolean { return target===this.hostId || !!this.rpcFactory.methodsFromHost[target]; }
+
+  public async sendEvent<T extends NewebEventActionType>(message: NewebMessage<T>): Promise<NewebMessage<"result"> | undefined> {
+    const hostUrl=this.communication.hostUrl;
+    if (!hostUrl || !this.hostId || !isRpcCallMessage(message)) return;
     try {
-      this.connectToHost();
-      this.isConnected = true;
-    } catch (error) {
-      this.logger.error(`Failed to initialize Http Connection`, error);
-      this.initilizing = false;
-      this.isConnected = false;
-    }
-  }
-
-  public async sendEvent<T extends NewebEventActionType>(message: NewebMessage<T>) {
-    const request = this.createRequest(message.command);
-    return fetch(request).then(async response => {
-      if (!response.ok) {
-        this.logger.warn(`Failed to send event to host`, message);
-      }
-      const data: NewebMessage<T> = await response.json();
-      return data;
-    }).catch(error => {
-      this.logger.error(`Error sending event to host`, error);
-    });
-  }
-
-
-  private createRequest<T extends NewebEventActionType>(command: NewebMessage<T>["command"]) {
-    return new Request(this.communication.hostUrl, {
-      method: "POST",
-      body: JSON.stringify({
-        from: this.communication.engineId,
-        to: this.hostId,
-        command: { ...command }
-      }),
-    });
-  }
-
-
-  private responseFromResult(result: NewebCommunicationResult): Response | undefined {
-    if (result.state === "completed") {
-      return new Response(JSON.stringify(result.data), this.header);
-    }
-    if (result.state === "failed") {
-      return new Response(JSON.stringify(result.errors), this.header);
-    }
-    return;
+      const response=await fetch(hostUrl,{method:"POST",body:JSON.stringify({...message,from:this.communication.engineId}),headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(3000)});
+      if (!response.ok) return;
+      const value:unknown=await response.json();
+      if (isRpcResultMessage(value) && value.from===this.hostId && value.to===this.communication.engineId && value.sync===message.sync) return value;
+      this.logger.warn("Invalid correlated HTTP response", message);
+    } catch (error) { this.logger.error("Error sending event to host",error); }
   }
 
   private async connectToHost() {
-    const hostUrl = this.communication.hostUrl;
+    const hostUrl=this.communication.hostUrl;
     if (!hostUrl) return;
-    this.initilizing = false;
     try {
-      if (!this.hostId) {
-        const params = new URLSearchParams({
-          engineId: this.communication.engineId,
-        });
-        const hostData = await fetch(`${hostUrl}?${params.toString()}`);
-        if (hostData.ok) {
-          const data: { engineId: UUIDDef, methods: RemoteConnection } = await hostData.json();
-          this.hostId = data.engineId;
-          this.communication.hostId = data.engineId;
-          this.rpcFactory.remoteMethods = { ...this.rpcFactory.remoteMethods, ...data.methods };
-          this.rpcFactory.methodsFromHost = data.methods;
-          
-          this.logger.debug("Fetched host ID", this.hostId);
-        } else {
-          this.logger.warn("Failed to fetch host ID", hostData);
-          return;
-        }
-      }
-    } catch (error) {
-      this.logger.error("Failed to fetch host methods", error);
-    }
+      const url=new URL(hostUrl);url.searchParams.set("engineId",this.communication.engineId);
+      const response=await fetch(url,{signal:AbortSignal.timeout(3000)});
+      if (!response.ok || this.stopped) return;
+      const data:unknown=await response.json();
+      if (this.stopped || !isHostMethodResponse(data)) return;
+      this.hostId=data.engineId;
+      this.communication.hostId=data.engineId;
+      this.rpcFactory.remoteMethods={...this.rpcFactory.remoteMethods,...data.methods};
+      this.rpcFactory.methodsFromHost=data.methods;
+      this.isConnected=true;
+    } catch (error) { this.logger.error("Failed to fetch host methods",error); }
+  }
+
+  close() {
+    this.stopped=true;
+    this.isConnected=false;
+    this.hostId=undefined;
+    this.connectionAttempt=undefined;
   }
 }
