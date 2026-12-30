@@ -5,7 +5,7 @@
   "title": "Report owned native Worker stops and release targeted pending requests",
   "kind": "task",
   "description": "Expose a typed public Neweb subscription over the existing owning thread manager for native error/messageerror and framework requested stop. Keep silent exit as finite timeout fallback.",
-  "status": "in_progress",
+  "status": "done",
   "priority": "normal",
   "labels": [],
   "properties": {},
@@ -13,15 +13,15 @@
   "acceptance": [
     {
       "text": "Actual native child error emits exact identity once and fails matching pending RPC while another child remains usable",
-      "met": false
+      "met": true
     },
     {
       "text": "Owned explicit terminate and shutdown remove aliases/listeners/remote methods and report requested once",
-      "met": false
+      "met": true
     },
     {
       "text": "Existing strict runtime and editor smoke preserved, browser controlled error verified or precise limitation recorded",
-      "met": false
+      "met": true
     }
   ],
   "files": [
@@ -32,6 +32,36 @@
   ],
   "size": "s",
   "createdAt": "2026-12-30T14:12:19.725Z",
-  "updatedAt": "2026-12-30T14:14:05.220Z",
-  "why": "Applications need exact observed Worker stop identity so they can fail targeted pending work instead of waiting for timeouts or remounting stale aliases."
+  "updatedAt": "2026-12-30T17:17:38.664Z",
+  "why": "Applications need exact observed Worker stop identity so they can fail targeted pending work instead of waiting for timeouts or remounting stale aliases.",
+  "assignee": null,
+  "outcome": {
+    "summary": "Merged PR #7 exposes typed owned Worker stop notifications. Native crash fails only matching pending RPC; unrelated worker survives. Explicit terminate and shutdown remove aliases, native listeners and remote method metadata exactly once. Malformed child messages are ignored; default RPC can rebind after remount and old UUID cannot. Silent native exit remains bounded by request timeout.",
+    "verifiedBy": "Merged Main fac20ce3850b3911363faa9549718a8ae82a139d matches the independently reviewed tree. Strict TypeScript and 40 runtime tests passed, including 2 real native Worker lifecycle tests. Actual WebKit browser lifecycle 2/2 green, including native error, targeted failures, live sibling, malformed input, remount and requested shutdown; all managed Workers closed. Separate controlled pre-ACK bootstrap exception verified old failed creation does not remove a synchronous same-name replacement. Main CI 52796598279 and 52796597957 both green; preview job 163434191051 passed original editor browser smoke on loopback. Native messageerror not independently induced; silent native exit remains finite timeout fallback.",
+    "changedFiles": [
+      ".plan/comments/01/01a2c74d-0d1e-7e43-b7bb-97de8dd0498c.json",
+      ".plan/comments/01/01a2c751-03ef-7e12-b5dc-bb265b1ebc99.json",
+      ".plan/tickets/01/01a2c74b-708d-7006-9ef5-15833daa9d49.json",
+      "docs/THREADING.md",
+      "packages/engine/packages/core/context/context.manager.ts",
+      "packages/engine/packages/core/factory/rpc.factory.ts",
+      "packages/engine/packages/core/factory/worker.factory.ts",
+      "packages/engine/packages/core/neweb.ts",
+      "packages/engine/packages/core/objects/communication.object.ts",
+      "packages/engine/packages/core/objects/worker.connection.object.ts",
+      "packages/engine/packages/core/thread/event.type.ts",
+      "packages/engine/packages/core/thread/thread.manager.ts",
+      "tests/fixtures/worker-stop/a.component.ts",
+      "tests/fixtures/worker-stop/a.scene.json",
+      "tests/fixtures/worker-stop/b.scene.json",
+      "tests/fixtures/worker-stop/child.component.ts",
+      "tests/fixtures/worker-stop/host.component.ts",
+      "tests/fixtures/worker-stop/host.scene.json",
+      "tests/runtime-worker-stop.test.ts"
+    ],
+    "commits": [
+      "fac20ce3850b3911363faa9549718a8ae82a139d"
+    ]
+  },
+  "completedAt": "2026-12-30T17:17:38.664Z"
 }

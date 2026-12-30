@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c7f5-19f4-7dfd-b7b9-5d7336ee3225",
+  "ticketId": "01a2c74b-708d-7006-9ef5-15833daa9d49",
+  "body": "Merged PR #7 exposes typed owned Worker stop notifications. Native crash fails only matching pending RPC; unrelated worker survives. Explicit terminate and shutdown remove aliases, native listeners and remote method metadata exactly once. Malformed child messages are ignored; default RPC can rebind after remount and old UUID cannot. Silent native exit remains bounded by request timeout.",
+  "author": "local",
+  "createdAt": "2026-12-30T17:17:38.676Z"
+}
