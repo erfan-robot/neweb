@@ -27,6 +27,7 @@ import type {
   ToolContextProps,
   NewebUiComponentFactory,
   ComponentType,
+  ComponentSelectorString,
   ComponentDictionaryByType,
   NewebLibraryFactory,
   SerializedMethod,
@@ -89,6 +90,17 @@ export class NewebTool implements NewebObject {
 
   get componentDictionaryByType() {
     return this.componentFactory.componentDictionaryByType as ComponentDictionaryByType<ComponentType>;
+  }
+
+  /** Return registered selectors without mixing UI managers into component metadata. */
+  getComponentSelectors(type: ComponentType): ComponentSelectorString[] {
+    const selectors = new Set(this.componentDictionaryByType.get(type)?.keys() ?? []);
+    if (type === "ui") {
+      for (const selector of this.componentFactory.uiComponentMap.keys()) {
+        selectors.add(selector);
+      }
+    }
+    return [...selectors];
   }
 
   get logger() {

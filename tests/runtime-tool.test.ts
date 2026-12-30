@@ -25,3 +25,16 @@ Deno.test("tool focus state is available when listeners receive change",async()=
   check(seen,"listener must observe already updated focus");
  }finally{await engine.shutDown();await started;}
 });
+
+Deno.test("tool component selectors list UI managers and metadata without requiring populated categories",async()=>{
+ const engine=new Neweb();const started=engine.startFromUrl(new URL("./fixtures/tool-contracts/tool.scene.json",import.meta.url));
+ try{
+  check(await engine.loaded,"tool scene loads");const tool=fixture.tool;check(tool,"tool injection");
+  check(tool.getComponentSelectors("ui").length===0,"empty UI registry is safe");
+  check(tool.getComponentSelectors("blueprint").length===0,"empty metadata category is safe");
+  check(tool.getComponentSelectors("auto").includes("toolcheck::default"),"registered automatic component is visible");
+  tool.componentFactory.registerUiComponent({name:"panel"},{createFn:()=>"panel",create:()=>({ref:"panel"}),update:()=>{}});
+  check(tool.getComponentSelectors("ui").includes("panel::default"),"registered UI manager is visible");
+  check(!tool.componentDictionaryByType.get("ui")?.has("panel::default"),"UI manager is not incorrectly stored as metadata");
+ }finally{await engine.shutDown();await started;}
+});

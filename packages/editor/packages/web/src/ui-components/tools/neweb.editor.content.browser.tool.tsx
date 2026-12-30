@@ -287,7 +287,7 @@ function selectItem(newebTool: NewebTool, item: MenuItemType, engineId: UUIDDef,
 
 function createComponentList(newebTool: NewebTool): MenuItemType[] {
   const componentListUi: MenuItemType[] = [];
-  for (const component of newebTool.componentDictionaryByType.get("ui").keys()) {
+  for (const component of newebTool.getComponentSelectors("ui")) {
     componentListUi.push({
       name: component,
       icon: () => getTypeIcon("components"),
@@ -296,7 +296,7 @@ function createComponentList(newebTool: NewebTool): MenuItemType[] {
     });
   }
   const componentListAuto: MenuItemType[] = [];
-  for (const component of newebTool.componentDictionaryByType.get("auto").keys()) {
+  for (const component of newebTool.getComponentSelectors("auto")) {
     componentListAuto.push({
       name: component,
       icon: () => getTypeIcon("components"),
