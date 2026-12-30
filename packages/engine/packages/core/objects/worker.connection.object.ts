@@ -45,6 +45,14 @@ export class NewebWorkerConnection implements NewebObject {
     eventProvider.addEventListener("message", this.listener as EventListener);
   }
 
+  clearProvider() {
+    if (this.eventProvider && this.listener) {
+      this.eventProvider.removeEventListener("message", this.listener);
+    }
+    this.eventProvider = undefined;
+    this.listener = undefined;
+  }
+
   private onEvent(event: ThreadEvent) {
     try {
       if (!event.isTrusted) return;

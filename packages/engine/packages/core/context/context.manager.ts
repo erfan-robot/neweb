@@ -339,8 +339,9 @@ export class NewebContextManager implements NewebObject {
   }
 
   async destroy() {
+    await this.communication.destroyOwnedWorkers();
     this.communication.close();
-    this.workerFactory.destroy();
+    await this.workerFactory.destroy();
     this.serverClientCommunication.httpConnection.close();
     this.serverClientCommunication.websocketConnection.close();
     const errors: Error[] = [];

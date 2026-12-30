@@ -1,5 +1,5 @@
 import type { Runtime, UUIDDef, VersionDef } from "../def/index.ts";
-import type { NewebObject, NewebOptions } from "./index.d.ts";
+import type { NewebObject, NewebOptions, WorkerStopEvent } from "./index.d.ts";
 import { NewebContextManager, Logger, newebGenerateRandomId } from "./index.ts";
 
 
@@ -85,6 +85,11 @@ export class Neweb implements NewebObject {
     this.id = this.contextManager.createId(this);
     this.logger = this.contextManager.getLogger(this);
     this.logger.debug("Neweb instance created", this);
+  }
+
+  /** Subscribe to native child Worker errors and framework-requested stops. */
+  subscribeWorkerStop(listener: (event: WorkerStopEvent) => void): () => void {
+    return this.contextManager.communication.subscribeWorkerStop(listener);
   }
 
   async shutDown() {

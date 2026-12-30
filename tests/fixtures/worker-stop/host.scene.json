@@ -1,0 +1,1 @@
+{"version":"1.0.0","type":"parent","name":"stop-host","config":{"singleThread":false,"requestTimeoutMs":4000},"paths":[{"name":"stophost","href":"host.component.ts"},{"name":"stopa","href":"a.scene.json"},{"name":"stopb","href":"b.scene.json"}],"entities":[{"components":[{"component":"stophost::default"}]}]}

@@ -94,6 +94,23 @@ export class NewebRpcFactory implements NewebObject {
     }
   }
 
+  removeRemoteWorker(engineId: UUIDDef): void {
+    delete this.remoteMethods[engineId];
+    delete this.methodsFromHost[engineId];
+    for (const [key, method] of this.remoteMethodMap) {
+      if (method.remoteId !== engineId) continue;
+      method.connection = "unconnected";
+      method.remoteId = undefined;
+      // Only a cached default can be rebound to a future worker; an explicit
+      // identity must never resolve to a different engine.
+      if (key === `${this.engineId}##${method.selector}`) {
+        this.remoteMethodDefaultMap.set(method.selector, method);
+      } else {
+        this.remoteMethodMap.delete(key);
+      }
+    }
+  }
+
   private registerMethod(
     component: ComponentSelectorMain,
     method: string,

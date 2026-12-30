@@ -10,7 +10,7 @@ import type {
 
 export type NewebEventSync = string | number | UUIDDef;
 
-export type NewebEventActionType = "createNeweb" | "createThreadManager" | "destroyThread" | "destroyAll" | "createThread" | "loadSceneFromUrl" | "updateRemote" | "callMethod" | "result";
+export type NewebEventActionType = "createNeweb" | "createThreadManager" | "destroyThread" | "destroyAll" | "createThread" | "loadSceneFromUrl" | "updateRemote" | "callMethod" | "workerStopped" | "result";
 
 export type RemoteMethodItem = { [method: MethodSelector]: SerializedMethod };
 export type RemoteComponentItem = { [component: ComponentSelectorString]: SerializedComponentInfo };
@@ -81,7 +81,20 @@ export interface CallMethodAction extends NewebAction {
   params?: unknown;
 };
 
-export type NewebEventResultAction = Exclude<NewebEventActionType, "result">;
+/** A stop directly observed by the owner of the native Worker. */
+export interface WorkerStopEvent {
+  readonly threadId: UUIDDef;
+  readonly threadName: string;
+  readonly reason: "error" | "messageerror" | "requested";
+  readonly detail?: string;
+}
+
+export interface WorkerStoppedAction extends NewebAction {
+  action: "workerStopped";
+  stop: WorkerStopEvent;
+}
+
+export type NewebEventResultAction = Exclude<NewebEventActionType, "result" | "workerStopped">;
 
 export interface NewebEventResult extends NewebAction {
   action: "result";
@@ -99,6 +112,7 @@ export type NewebEventAction =
   | LoadSceneFromUrlAction
   | UpdateRemoteAction
   | CallMethodAction
+  | WorkerStoppedAction
   | NewebEventResult;
 
 export type WorkerEventMap = {

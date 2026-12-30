@@ -4,11 +4,13 @@ import type {
   NewebEventActionType,
   NewebEventResultAction,
   CreateNewebResult,
-  RemoteConnection
+  RemoteConnection,
+  WorkerStopEvent
 } from "./index.ts";
 import type { SceneConfigParent, UUIDDef, NewebWorkerOptions } from "../../def/index.ts";
 import type { NewebObject } from "../primitives/index.ts";
 import { Logger } from "../objects/logger.object.ts";
+import { isRecord } from "./event.type.ts";
 
 class ThreadManager implements NewebObject {
   public static objectName: string = "ThreadManager";
@@ -30,6 +32,9 @@ class ThreadManager implements NewebObject {
   public readonly workersMap: Map<string | UUIDDef, Worker> = new Map();
   public readonly threadName = "ThreadManager.thread";
   public readonly id: number = 0;
+
+  private readonly childIds = new Map<Worker, UUIDDef>();
+  private readonly childStops = new Map<Worker, (reason: WorkerStopEvent["reason"]) => void>();
 
   private self = globalThis.self as unknown as Worker;
   private newebFactoryUrl: string = "";
@@ -88,6 +93,8 @@ class ThreadManager implements NewebObject {
       }
       return this.self.postMessage(message);
     }
+    // A lifecycle notice is emitted only by this manager, never forwarded from a child.
+    if (message.command.action === "workerStopped") return;
     let worker = this.workersMap.get(to);
     if (worker) {
       return worker.postMessage(message);
@@ -138,6 +145,22 @@ class ThreadManager implements NewebObject {
         }
         case "updateRemote": {
           this.updateRemote(message as NewebMessage<"updateRemote">);
+          break;
+        }
+        case "destroyThread": {
+          const request = message as NewebMessage<"destroyThread">;
+          if (request.from !== this.mainId) break;
+          const worker = this.workersMap.get(request.command.thread);
+          const stop = worker && this.childStops.get(worker);
+          if (stop) stop("requested");
+          if (request.sync !== undefined) this.router(this.createMessageResult("destroyThread", request, request.from, undefined, stop ? undefined : ["thread not found"]));
+          break;
+        }
+        case "destroyAll": {
+          const request = message as NewebMessage<"destroyAll">;
+          if (request.from !== this.mainId) break;
+          for (const stop of [...this.childStops.values()]) stop("requested");
+          if (request.sync !== undefined) this.router(this.createMessageResult("destroyAll", request, request.from));
           break;
         }
         case "createThread": {
@@ -265,12 +288,54 @@ class ThreadManager implements NewebObject {
         credentials: this.config?.thread?.options?.credentials
       };
       worker = new Worker(this.newebFactoryUrl, options);
-      worker.addEventListener(
-        "message",
-        this.bindedOnMessage,
-      );
-      this.workersMap.set(payload.threadId, worker);
-      this.workersMap.set(message.command.thread, worker);
+      const owned = worker;
+      const threadId = payload.threadId;
+      const threadName = payload.thread;
+      // Each closure owns precisely one native worker. Remove all aliases and
+      // listeners before announcing a stop, so error/messageerror races are harmless.
+      const onMessage = (event: ThreadEvent) => {
+        const message: unknown = event.data;
+        if (!isRecord(message) || typeof message.from !== "string" || typeof message.to !== "string" ||
+            !isRecord(message.command) || typeof message.command.action !== "string") return;
+        const action = message.command.action;
+        if (action !== "workerStopped" && action !== "destroyThread" && action !== "destroyAll") this.onEvent(event);
+      };
+      const onError = (event: ErrorEvent) => {
+        event.preventDefault();
+        stop("error");
+      };
+      const onMessageError = () => stop("messageerror");
+      const stop = (reason: WorkerStopEvent["reason"]) => {
+        if (!this.childStops.delete(owned)) return;
+        this.childIds.delete(owned);
+        owned.removeEventListener("message", onMessage);
+        owned.removeEventListener("error", onError);
+        owned.removeEventListener("messageerror", onMessageError);
+        for (const [alias, instance] of this.workersMap) {
+          if (instance === owned) this.workersMap.delete(alias);
+        }
+        delete this.remoteMethods[threadId];
+        delete this.remoteComponents[threadId];
+        try { owned.terminate(); }
+        catch (error) { this.logger.warn("worker termination failed", error); }
+        const notice: WorkerStopEvent = {threadId, threadName, reason};
+        if (!this.threadId || !this.mainId) return;
+        const message = (to: UUIDDef): NewebMessage<"workerStopped"> => ({
+          from: this.threadId!, to, command: {action:"workerStopped", stop:notice}
+        });
+        this.self.postMessage(message(this.mainId));
+        for (const [sibling, id] of this.childIds) {
+          try { sibling.postMessage(message(id)); }
+          catch (error) { this.logger.warn("sibling stop notification failed", error); }
+        }
+      };
+      this.childStops.set(owned, stop);
+      this.childIds.set(owned, threadId);
+      owned.addEventListener("message", onMessage);
+      owned.addEventListener("error", onError);
+      owned.addEventListener("messageerror", onMessageError);
+      this.workersMap.set(threadId, owned);
+      this.workersMap.set(threadName, owned);
       worker.postMessage(createFactoryEvent);
     } catch (error) {
       this.logger.warn(

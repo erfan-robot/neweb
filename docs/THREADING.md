@@ -81,3 +81,24 @@ boundaries and public-authenticated transport. Engine-ID allowlists are
 *not* authentication; do not expose this experimental service publicly.
 
 See [framework verification and scope](FRAMEWORK-V0.1.md) for executable checks.
+
+## Owned worker stops
+
+Subscribe on a `Neweb` instance before or after startup:
+`const unsubscribe = engine.subscribeWorkerStop(event => { /* handle stop */ });`
+The returned function removes only that listener. The readonly typed event has
+`threadId`, `threadName`, and `reason` (`error`, `messageerror`, or
+`requested`); optional detail is reserved and currently omitted to avoid
+leaking native exception paths. The owning manager observes native
+`error` / `messageerror` and reports framework-requested child termination;
+each owned child identity is reported once. The stop removes its UUID/name
+aliases and remote method metadata, fails its outstanding addressed requests,
+and leaves other child Workers running. The existing manager also acknowledges
+its owned `destroyThread` and `destroyAll` requests. Normal application
+shutdown asks the manager to stop its children before terminating the manager,
+with a bounded fallback if it cannot acknowledge. Stops are notifications,
+not remote RPC commands, and are not accepted from a child or the network.
+A silent native exit (including a Worker calling `close()`) is not universally
+observable. A finite request timeout remains the fallback; there is no invented
+stop reason or restart guarantee. Graceful application-level child hook
+execution is not promised by native `terminate()`.
