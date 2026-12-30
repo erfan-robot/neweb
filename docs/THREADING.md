@@ -71,9 +71,11 @@ child's ID in the root result map.
 
 The actual **browser Worker – UI** leg still requires independent real browser
 execution. A browser-compatible fixture was transpiled with the existing
-lock-pinned TypeScript compiler and a private loopback bridge was verified,
-but Safari automation was unavailable. The Deno Worker proof is not a browser
-compatibility claim. Other remaining areas include automatic versioned
+lock-pinned TypeScript compiler and a local loopback bridge was verified.
+The original editor separately passes its Chromium startup and interaction
+smoke test; that test does not execute this specific cross-runtime Worker
+fixture. The Deno Worker proof is not a browser compatibility claim. Other
+remaining areas include automatic versioned
 resource distribution, arbitrary host-to-client RPC, native worker-side UI
 boundaries and public-authenticated transport. Engine-ID allowlists are
 *not* authentication; do not expose this experimental service publicly.

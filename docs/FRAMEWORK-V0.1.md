@@ -25,7 +25,8 @@ all runtime test roots (including their imported fixtures). It does not
 turn off TypeScript checking, weaken compiler options or fetch dependencies.
 The runtime command executes the actual named suite under scoped file reads
 and just loopback port 38091 for local HTTP/WebSocket integration tests.
-`test:seed` checks import integrity separately; it is not runtime proof.
+The candidate passes 38 runtime tests. `test:seed` checks import integrity
+separately; it is not runtime proof.
 
 The original frozen seven-root active release closure is preserved: core/API/
 definition index, native runtime, playground bootstrap/hello and original
@@ -65,7 +66,9 @@ its existing external toolchain, not installed by the core gate.
   can be empty, tab refs can be absent before creation, and optional schema
   adapter setup is not falsely marked initialized. The UI adapter lifecycle
   creates/mounts, renders and destroys actual refs; test double evidence is
-  not proof of DOM or a specific UI framework.
+  not proof of DOM or a specific UI framework. Tool consumers can use
+  `getComponentSelectors(type)` to enumerate registered selectors safely,
+  including separately stored UI managers and empty component categories.
 - Configured child Worker scenes have isolated execution contexts and RPC
   data passes as serializable values, not shared object identity. See
   [threading](THREADING.md) for the actual Deno Worker/HTTP evidence and
@@ -83,13 +86,18 @@ separate review and sandboxing.
 
 ## Not part of this acceptance
 
-The old editor, browser UI framework and browser Worker-to-UI result, versioned
-resource update propagation, schema/code-generator/exporter and Babylon/Havok
-workbench have separate acceptance criteria. The real browser fixture remains
-unexecuted here; use a separately controlled browser test environment. Keep
-those tasks open. Freeze the framework version only after independent review
-of exact patches, tests, and remaining scope, rather than declaring the whole
-product complete from type checking alone.
+The historical editor also passes its existing real Chromium smoke test
+against a loopback backend: engine running, Content Browser, Monaco, Terminal
+and Detail visible, Methods opened, no page errors, failed or external HTTP
+requests. This is a startup and interaction smoke test, not full editor
+acceptance or proof of browser Worker-to-UI data transfer.
+
+The complete editor, browser Worker-to-UI integration, versioned resource
+update propagation, schema/code-generator/exporter and future application
+workbenches have separate acceptance criteria. Keep those tasks open.
+Freeze the framework version only after independent review of exact patches,
+tests and remaining scope, rather than declaring the whole product complete
+from type checking alone.
 
 ## Layer directions
 
