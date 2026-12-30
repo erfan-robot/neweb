@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b968-73ba-91a4-69ce3d99850f",
+  "number": 22,
+  "title": "Which export target is tested first for v0.1?",
+  "kind": "decision",
+  "description": "",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "Owner intent names a Windows exe, the brief only requires one really tested target. Provisional default Linux, does not block earlier work.",
+  "decision": {
+    "owner": "human",
+    "criteria": [],
+    "chosen": null,
+    "reversible": true
+  },
+  "createdBy": "planner",
+  "createdAt": "2026-12-29T21:10:16.680Z",
+  "updatedAt": "2026-12-29T21:10:16.680Z"
+}

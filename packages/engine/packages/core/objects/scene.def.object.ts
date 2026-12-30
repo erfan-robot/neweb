@@ -39,8 +39,8 @@ export class NewebSceneDef implements NewebObject {
     return (this.sceneDef as SceneDefParent).base;
   }
 
-  public sceneUrl: URL;
-  public path: NewebPath;
+  public sceneUrl: URL | undefined;
+  public path: NewebPath | undefined;
 
   public sceneDef: SceneDef;
   public name: string;
@@ -55,7 +55,7 @@ export class NewebSceneDef implements NewebObject {
   public pathTypeMap: Map<PathDef["type"], Map<string, PathDef>> | undefined;
   public baseMap: Map<PathTypes, string> | undefined;
   public fileExtensions: SceneConfigParent["fileExtensions"] | undefined;
-  public host: SceneConfigParent["clientConfig"]["host"] | undefined;
+  public host: NonNullable<SceneConfigParent["clientConfig"]>["host"] | undefined;
   public isHost: SceneConfigParent["isHost"] | undefined;
   public mode: SceneConfigParent["mode"] | undefined;
   public sceneType: SceneType;
@@ -137,7 +137,7 @@ export class NewebSceneDef implements NewebObject {
       if (config.clientConfig) {
         this.host = config.clientConfig.host;
       }
-      if (config.isHost) {
+      if (config.isHost !== undefined) {
         this.isHost = config.isHost;
       }
       this.mode = config.mode;
@@ -199,7 +199,7 @@ export class NewebSceneDef implements NewebObject {
       for (const resource of sceneDef.resources) {
         switch (resource.type) {
           case "inline": {
-            this.resourceInlineSet.add(resource);
+            (this.resourceInlineSet ??= new Set()).add(resource);
             break;
           }
           case "schema": {

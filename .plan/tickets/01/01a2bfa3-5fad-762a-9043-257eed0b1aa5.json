@@ -51,9 +51,35 @@
     {
       "text": "it can run headlessly without the editor, and the exported application/runtime does not import it. A separate repository is optional and not assumed.",
       "met": false
+    },
+    {
+      "text": "Export of the accepted ground and cube snapshot yields a static client plus compiled Deno host that shows the same scene and runs the drop simulation",
+      "met": false
+    },
+    {
+      "text": "Exporter output contains no editor, plantool or architecture generator modules, checked on the module list",
+      "met": false
+    },
+    {
+      "text": "Changing the snapshot or source resource observably changes the output",
+      "met": false
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:31:24.845Z",
-  "updatedAt": "2026-12-29T02:42:10.077Z"
+  "updatedAt": "2026-12-30T01:55:00.663Z",
+  "todos": [
+    {
+      "text": "A: define and validate snapshot+generator export contract",
+      "met": false
+    },
+    {
+      "text": "B: generate static client and standalone host without editor/tool dependencies",
+      "met": false
+    },
+    {
+      "text": "C: clean target launch and verify output/hash changes and same-scene drop behavior.",
+      "met": false
+    }
+  ]
 }

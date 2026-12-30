@@ -31,9 +31,13 @@
     {
       "text": "Editing/loading a code resource does not execute it, generator execution is explicit and bounded",
       "met": false
+    },
+    {
+      "text": "A changed code resource changes the generator output deterministically and the source is never executed by load or edit",
+      "met": false
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:28:29.221Z",
-  "updatedAt": "2026-12-29T02:28:29.221Z"
+  "updatedAt": "2026-12-29T21:10:15.671Z"
 }

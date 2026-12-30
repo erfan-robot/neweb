@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b892-74a3-860d-5e8a74b7b5a1",
+  "ticketId": "01a2bfa3-5fad-762a-9043-257eed0b1aa5",
+  "body": "Scope for v0.1: one tested target, provisionally linux x86_64. The existing Windows criterion stays: no Windows support claim without a real Windows run.",
+  "author": "planner",
+  "createdAt": "2026-12-29T21:10:16.466Z"
+}

@@ -23,7 +23,13 @@ export class NewebUiComponentFactory implements NewebObject {
     return NewebUiComponentFactory.objectName;
   }
 
-  public componentFactory: NewebComponentFactory;
+  private _componentFactory?: NewebComponentFactory;
+
+  set componentFactory(factory: NewebComponentFactory) { this._componentFactory = factory; }
+  get componentFactory(): NewebComponentFactory {
+    if (!this._componentFactory) throw new Error("Component factory has not been attached");
+    return this._componentFactory;
+  }
   
   public readonly uiComponentManager: Map<NewebUiComponentManagerFrameworks, NewebUiComponentManagerFramework> = new Map<NewebUiComponentManagerFrameworks, NewebUiComponentManagerFramework>();
   public readonly uiComponentManagerCustom: Map<string, NewebUiComponentManagerFramework> = new Map();

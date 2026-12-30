@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b106-7cba-b56c-fae613f68964",
+  "number": 17,
+  "title": "Implement Havok physics adapter with play and stop",
+  "kind": "task",
+  "description": "Havok adapter building a disposable simulation world from an authoring snapshot. It may share a Babylon scene with NEWEB-16 but stays a distinct port.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "Play must simulate a copy and leave authoring state untouched",
+  "acceptance": [
+    {
+      "text": "A dynamic cube dropped on a static ground comes to rest within a stated tolerance of ground top plus half cube height after bounded steps",
+      "met": false
+    },
+    {
+      "text": "Stop leaves the authoring snapshot unchanged and a second play starts from it",
+      "met": false
+    },
+    {
+      "text": "Invalid collider or mass data is rejected before simulation starts",
+      "met": false
+    },
+    {
+      "text": "No cross-platform bit determinism is claimed",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "planner",
+  "createdAt": "2026-12-29T21:10:14.534Z",
+  "updatedAt": "2026-12-29T21:10:26.685Z"
+}

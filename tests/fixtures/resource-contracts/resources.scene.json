@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "type": "parent",
+  "name": "resources-scene",
+  "paths": [
+    {
+      "name": "resources",
+      "href": "resources.component.ts"
+    }
+  ],
+  "entities": [
+    {
+      "components": [
+        {
+          "component": "resources::default"
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "type": "inline",
+      "name": "scene.resource",
+      "scope": "scene",
+      "data": 17
+    },
+    {
+      "type": "inline",
+      "name": "scene.resource",
+      "scope": "scene",
+      "id": 0,
+      "data": 5
+    }
+  ]
+}

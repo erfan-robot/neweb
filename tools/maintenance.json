@@ -9,11 +9,14 @@
     "architecture:quality": "deno run --no-config --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts quality --out dist/quality",
     "architecture:context": "deno run --no-config --no-lock --no-npm --no-remote --allow-read=.architecture-tool --allow-run=git,deno tools/architecture-launch.ts context",
     "test:seed": "deno test --no-config --no-lock --no-npm --no-remote --allow-read=playground,packages,deno.json,import.map.json,architecture.config.json,tools tests/import-seed.test.ts",
-    "test:runtime": "deno test --no-check --no-config --no-lock --no-npm --no-remote --import-map=import.map.json --allow-read=playground,packages/engine tests/runtime-smoke.test.ts",
+    "test:runtime": "deno test --no-config --no-lock --no-npm --no-remote --import-map=import.map.json --allow-read=playground,packages/engine,tests/fixtures --allow-net=127.0.0.1:38091 tests/runtime-*.test.ts",
     "playground": "deno run --no-config --no-lock --no-npm --no-remote --import-map=import.map.json --allow-read=playground,packages/engine playground/bootstrap.ts",
     "preview:backend": "deno run --no-config --no-lock --no-npm --no-remote --import-map=import.map.json --allow-read=packages/editor,packages/engine,specs --allow-net=127.0.0.1:8000,127.0.0.1:8001 packages/editor/local-preview.ts",
     "check:contracts": "deno check --no-config --no-lock --no-npm --no-remote packages/engine/packages/def/index.ts packages/engine/packages/core/primitives/index.ts",
     "test:import-map": "deno test --no-config --no-lock --no-npm --no-remote --allow-read=deno.json,import.map.json tests/import-map-sync.test.ts",
-    "architecture:check-graph": "deno run --no-config --no-lock --no-npm --no-remote --allow-read=dist/architecture --allow-run=git tools/check-graph.ts"
+    "architecture:check-graph": "deno run --no-config --no-lock --no-npm --no-remote --allow-read=dist/architecture --allow-run=git tools/check-graph.ts",
+    "check:release": "deno check --no-config --no-lock --no-npm --no-remote --import-map=import.map.json packages/engine/packages/**/*.ts playground/bootstrap.ts playground/hello.component.ts tests/runtime-*.test.ts",
+    "check:boundaries": "deno info --json --no-config --no-lock --no-npm --no-remote --import-map=import.map.json packages/engine/packages/core/index.ts | deno run --no-config --no-lock --no-npm --no-remote tools/release-boundaries.ts && deno info --json --no-config --no-lock --no-npm --no-remote --import-map=import.map.json packages/engine/packages/api/index.ts | deno run --no-config --no-lock --no-npm --no-remote tools/release-boundaries.ts && deno info --json --no-config --no-lock --no-npm --no-remote --import-map=import.map.json packages/engine/packages/def/index.ts | deno run --no-config --no-lock --no-npm --no-remote tools/release-boundaries.ts",
+    "test:boundaries": "deno test --no-config --no-lock --no-npm --no-remote tests/release-boundaries.test.ts"
   }
 }

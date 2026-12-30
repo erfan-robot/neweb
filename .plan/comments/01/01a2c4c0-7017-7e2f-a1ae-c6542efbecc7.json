@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c4c0-7017-7e2f-a1ae-c6542efbecc7",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Bounded local P1.1 pilot, reviewed WIP: core/index.ts retains all seven runtime and three type-only reexports; moving type-only lines after values removed 84 TS1362 diagnostics (351 -> 267; 0 introduced) in the same 104-module Deno closure incl. hello.component.ts. Pinned Deno 2.9.9 on Apple Container, all 3 named runtime JUnit tests, actual scoped hello values and bootstrap start/stop pass; early exit 0 with no tests rejected; timeout cleanup probe passed. Full strict release gate remains red (267), NEWEB-3 stays open. No acceptance or remote changes.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T02:21:15.671Z"
+}

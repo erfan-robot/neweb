@@ -42,32 +42,38 @@ export class MethodObject implements NewebObject {
 
   public readonly id: number = 0;
 
-  public handlerRemote: <T = unknown>(method: MethodObject, params?: unknown) => PromiseLike<T> | undefined;
-  public handlerLocal: <T = unknown>(params?: unknown) => PromiseLike<T> | (<T>(params?: unknown) => T) | undefined;
+  public handlerRemote?: (method: MethodObject, params?: unknown) => PromiseLike<unknown> | undefined;
+  public handlerLocal?: (params?: unknown) => unknown;
 
   constructor(id: number, name: MethodSelector) {
     this.id = id;
     this.selector = name;
+    const pos = name.lastIndexOf("@");
+    const component = name.slice(0, pos);
+    if (pos < 0 || !isMainSelector(component)) throw new Error(`Invalid method selector: ${name}`);
+    this.component = component;
+    this.name = name.slice(pos + 1);
   }
 
   async call<T = unknown>(params: unknown): Promise<T | undefined> {
     if (this.connection === "local") {
       return this.callLocal<T>(params);
     }
-    return this.handlerRemote ? this.handlerRemote(this, params) : undefined;
+    if (this.connection !== "remote") return undefined;
+    return await this.handlerRemote?.(this, params) as T | undefined;
   }
 
   callSync(params: unknown) {
-    if (this.isAsync) return;
+    if (this.isAsync || this.connection !== "local") return;
     if (!this.handlerLocal) return;
     return this.handlerLocal(params);
   }
 
   private async callLocal<T>(params: unknown): Promise<T | undefined> {
-    if (!this.handlerLocal) return;
-    if (this.isAsync) {
-      return await this.handlerLocal<T>(params) as T;
-    }
-    return this.handlerLocal<T>(params) as T;
+    return await this.handlerLocal?.(params) as T | undefined;
   }
+}
+
+function isMainSelector(value: string): value is ComponentSelectorMain {
+  return value.endsWith("::default");
 }

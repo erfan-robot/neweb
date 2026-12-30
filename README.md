@@ -51,13 +51,14 @@ design connects **Deno server workers and browser workers** over the
 client/server transport, so data and calls can move between execution contexts
 without coupling the data model to the UI.
 
-A local Deno probe confirmed that a named scene starts inside a real
-`DedicatedWorkerGlobalScope` and receives its configured input. The original
-worker-completion routing still needs repair, and end-to-end worker-to-worker
-transport across server and browser has not yet been validated. Worker code
-must remain compatible with its environment (for example, DOM APIs are not
-available inside browser workers). This is not automatic thread-safety or
-transparent sharing of arbitrary mutable objects.
+Configured Deno Worker scenes now complete startup and return correlated RPC
+results. A separate local test transfers a structured payload between a Deno
+server Worker and a distinct Deno client Worker through guarded loopback HTTP.
+The browser Worker path still requires a genuine browser test; the Deno
+success does not establish browser compatibility. Worker code must remain
+compatible with its environment (for example, DOM APIs are unavailable inside
+browser workers). This is not automatic thread-safety or transparent sharing
+of arbitrary mutable objects.
 
 See [threading architecture and current limitations](docs/THREADING.md).
 
@@ -87,13 +88,17 @@ Use the isolated maintenance configuration, not the historical root workspace.
 ```sh
 git clone --recurse-submodules https://github.com/erfan-robot/neweb.git
 cd neweb
+deno task --config tools/maintenance.json --cwd . check:release
 deno task --config tools/maintenance.json --cwd . playground
 deno task --config tools/maintenance.json --cwd . test:runtime
 ```
 
 The example loads a JSON scene with two entities, injects a logger and reads
 scoped input values into the components. It starts and shuts down without
-external packages.
+external packages. The strict release check covers every engine TypeScript
+source/declaration, playground and runtime fixtures. The runtime suite uses
+only one loopback port for HTTP/WebSocket tests; no remote dependencies or
+public networking. See [framework verification and API contracts](docs/FRAMEWORK-V0.1.md).
 
 ### Open the original editor
 

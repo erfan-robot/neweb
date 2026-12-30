@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c4da-96d7-740c-a537-832ec7779cc6",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Verified round 2 resource/config block: 153 -> 125 strict, 28 fixed, zero new, same 104-module closure. Inline scene resources initialized and materialized before lifecycle; id 0 retained, explicit default precedence, default scalar/array/object values or null, observable data updates, actual configured .js->.ts component load preserves URL. Frozen two actual regression tests both fail before, both pass after; all prior 12 green (14 named tests total), bootstrap passes. Typed optional synthetic scene/root/config and shared worker options; no actual worker transport proof yet. Full NEWEB-3 stays todo, 125 strict diagnostics.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T02:49:49.527Z"
+}

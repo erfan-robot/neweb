@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "type": "parent",
+  "name": "communication-scene",
+  "paths": [
+    {
+      "name": "communicationcheck",
+      "href": "communication.component.ts"
+    }
+  ],
+  "entities": [
+    {
+      "components": [
+        {
+          "component": "communicationcheck::default"
+        }
+      ]
+    }
+  ]
+}

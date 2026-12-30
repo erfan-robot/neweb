@@ -1,0 +1,1 @@
+{"version":"1.0.0","type":"child","name":"client_worker","config":{"thread":{"name":"client-worker"}},"paths":[{"name":"clientworker","href":"client.component.ts"}],"entities":[{"components":[{"component":"clientworker::default"}]}]}

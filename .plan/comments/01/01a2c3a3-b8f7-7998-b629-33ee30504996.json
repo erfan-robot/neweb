@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b8f7-7998-b629-33ee30504996",
+  "ticketId": "01a2bf99-b6e7-76f8-b7a3-4c2fa02d86b7",
+  "body": "The workbench is NEWEB-20. This ticket only restores a reproducible editor build. Inherited dependency on NEWEB-10 is on the critical path.",
+  "author": "planner",
+  "createdAt": "2026-12-29T21:10:16.567Z"
+}

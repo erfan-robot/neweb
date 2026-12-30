@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-aefe-7f42-a258-0e9c6ab20b5b",
+  "number": 13,
+  "title": "Define layer contracts and enforce import boundaries",
+  "kind": "task",
+  "description": "Write down the layer rules and add one import check with a negative fixture. Out of scope: moving existing modules wholesale.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "Core must be testable without Babylon, Havok or DOM before adapters are added",
+  "acceptance": [
+    {
+      "text": "Allowed import directions between contract, runtime, adapter, editor and exporter layers are documented against the existing api, def, core, editor packages",
+      "met": false
+    },
+    {
+      "text": "A deterministic check fails on a fixture where core imports an adapter or DOM library, and passes on the real tree",
+      "met": false
+    },
+    {
+      "text": "Contract tests run without DOM, Babylon or Havok installed",
+      "met": false
+    },
+    {
+      "text": "The deterministic checker detects a synthetic forbidden cross-layer cycle fixture and passes on the real release graph. Report existing cycles with source paths and edge kinds (including type-only edges)",
+      "met": false
+    },
+    {
+      "text": "no new forbidden cross-layer cycles are allowed. Do not assert the entire historical graph is cycle-free.",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "assumptions": [
+    "Extend existing def/api packages rather than add a parallel framework"
+  ],
+  "createdBy": "planner",
+  "createdAt": "2026-12-29T21:10:14.014Z",
+  "updatedAt": "2026-12-30T01:55:00.156Z"
+}

@@ -90,12 +90,14 @@ function disconnect() {
   createPath = (() => defaultFunction("createPath")) as CreatePath;
   findComponent = (() => defaultFunction("findComponent")) as FindComponent;
   rpc = (() => defaultFunction("rpc")) as CreateRpc;
+  getResource = (() => defaultFunction("getResource")) as GetResource;
+  onInit = () => {};onReady = () => {};onDestroy = () => {};
 }
 
-const rpcMethods = new Set<RpcMethod>();
+let rpcMethods = new Set<RpcMethod>();
 
-export function registerMethod<T = unknown>(
-  fn: RpcMethodFn<T>,
+export function registerMethod(
+  fn: RpcMethodFn,
   config: MethodConfiguration,
 ) {
   rpcMethods.add({
@@ -103,6 +105,18 @@ export function registerMethod<T = unknown>(
     fn,
     config,
   });
+}
+
+/** Register a typed RPC handler only with an explicit runtime input guard. */
+export function registerTypedMethod<T>(
+  fn: (params: T) => unknown,
+  config: MethodConfiguration,
+  accepts: (value: unknown) => value is T,
+) {
+  registerMethod(value => {
+    if (!accepts(value)) throw new TypeError(`Invalid RPC parameters for ${config.name}`);
+    return fn(value);
+  }, config);
 }
 
 const libs: Map<NewebLibrary, NewebLibraryResult> = new Map();
@@ -140,6 +154,8 @@ export function Component(
   component: NewebComponent,
   config: ComponentConfiguration,
 ): ComponentApi {
+  const methods = rpcMethods;
+  rpcMethods = new Set();
   return {
     url: () => import.meta.url,
     version: () => VERSION,
@@ -154,7 +170,7 @@ export function Component(
       component,
       config: config
     },
-    methods: rpcMethods,
+    methods,
     configs: childComponentConfigs,
     childComponents,
     libraries: libs,

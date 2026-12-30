@@ -31,9 +31,13 @@
     {
       "text": "Transport/data format and limitations documented so a future non-TypeScript adapter can be evaluated",
       "met": false
+    },
+    {
+      "text": "Resources are addressed by stable ID through typed handles, and a disposed handle fails explicitly",
+      "met": false
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:26:34.248Z",
-  "updatedAt": "2026-12-29T02:26:34.248Z"
+  "updatedAt": "2026-12-29T21:10:15.561Z"
 }

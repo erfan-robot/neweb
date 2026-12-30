@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b2a7-782f-88c8-8ee62e9392de",
+  "number": 20,
+  "title": "Build the Neweb 3D workbench: viewport, scene tree and schema-driven inspector",
+  "kind": "task",
+  "description": "Compose viewport, scene tree and inspector over public Neweb interfaces. Saving goes through the storage port inside the local trust boundary from NEWEB-5.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "The product gate is authoring through Neweb, not viewport-only mutation",
+  "acceptance": [
+    {
+      "text": "User creates and selects objects and edits transform, color and collider or physics fields",
+      "met": false
+    },
+    {
+      "text": "Each edit is a validated resource command visible in tree, inspector and viewport",
+      "met": false
+    },
+    {
+      "text": "Save and reload reproduces the state",
+      "met": false
+    },
+    {
+      "text": "Invalid input shows an error and changes nothing",
+      "met": false
+    },
+    {
+      "text": "Play and stop buttons run the physics adapter",
+      "met": false
+    }
+  ],
+  "size": "l",
+  "assumptions": [
+    "Keep the existing SolidJS web package as the canonical UI unless NEWEB-6 disproves it"
+  ],
+  "createdBy": "planner",
+  "createdAt": "2026-12-29T21:10:14.951Z",
+  "updatedAt": "2026-12-30T01:55:00.565Z",
+  "todos": [
+    {
+      "text": "A: compose tree and selection over stable resource IDs",
+      "met": false
+    },
+    {
+      "text": "test create/select",
+      "met": false
+    },
+    {
+      "text": "B: schema-driven inspector edit plus invalid-update preservation, save/reload",
+      "met": false
+    },
+    {
+      "text": "C: connect Play/Stop in browser and verify visible simulation and restored authoring state.",
+      "met": false
+    }
+  ]
+}

@@ -38,7 +38,12 @@ export class NewebRpcFactory implements NewebObject {
     return this.communication.hostUrl;
   }
 
-  public communication: NewebServerClientCommunication;
+  private _communication?: NewebServerClientCommunication;
+  set communication(value: NewebServerClientCommunication) { this._communication = value; }
+  get communication(): NewebServerClientCommunication {
+    if (!this._communication) throw new Error("RPC communication has not been attached");
+    return this._communication;
+  }
   public remoteMethods: RemoteConnection["methods"] = {};
   public methodsFromHost: RemoteConnection["methods"] = {};
 
@@ -69,10 +74,10 @@ export class NewebRpcFactory implements NewebObject {
 
   registerComponentMeta(component: NewebComponentMeta) {
     if (this.knownComponents.has(component)) return;
-    for (const method of component.methods) {
+    for (const method of component.methods ?? []) {
       this.registerMethod(component.selector as ComponentSelectorMain, method.name, method.fn, method.config);
-      this.knownComponents.add(component);
     }
+    this.knownComponents.add(component);
   }
 
   registerRemoteMethod(engineId: UUIDDef, method: MethodSelector, serialized: SerializedMethod) {
@@ -109,7 +114,7 @@ export class NewebRpcFactory implements NewebObject {
       return foundedMethod;
     }
     const methodMeta = new MethodObject(this.contextManager.createId(this), methodSelector);
-    methodMeta.handlerLocal = fn as unknown as any;
+    methodMeta.handlerLocal = fn;
     methodMeta.connection = "local";
     methodMeta.tools = config?.tools;
     methodMeta.name = method;
@@ -139,7 +144,7 @@ export class NewebRpcFactory implements NewebObject {
         foundedRemoteMethod.connection = "local";
         foundedRemoteMethod.remoteId = undefined;
         foundedRemoteMethod.handlerRemote = undefined;
-        foundedRemoteMethod.handlerLocal = fn as any;
+        foundedRemoteMethod.handlerLocal = fn;
         return;
       }
     }
@@ -178,6 +183,7 @@ export class NewebRpcFactory implements NewebObject {
           params
         }
       });
+      if (!request) throw new Error("RPC request could not be routed");
       const result = await request.onComplete();
       if (request.stage === "failed") {
         this.logger.error(`RPC call failed`, method, params, result.error);
@@ -192,7 +198,7 @@ export class NewebRpcFactory implements NewebObject {
   private createRemoteMethod(method: MethodSelector, engineId: UUIDDef) {
     const callFunction = async (methodObject: MethodObject, params: unknown) => this.callRemoteMethod(methodObject, params, engineId);
     const methodMeta = new MethodObject(this.contextManager.createId(this), method);
-    methodMeta.handlerRemote = callFunction as any;
+    methodMeta.handlerRemote = callFunction;
     methodMeta.isAsync = true;
     methodMeta.remoteId = engineId;
     if (this.remoteMethods[engineId]?.[method]) {
@@ -227,10 +233,11 @@ export class NewebRpcFactory implements NewebObject {
   }
 
   private findMethod(name: MethodSelector): UUIDDef | undefined {
-    for (const engineId of Object.keys(this.remoteMethods)) {
-      if (this.remoteMethods[engineId][name]) {
-        return engineId as UUIDDef;
-      }
+    for (const [engineId, methods] of Object.entries(this.remoteMethods)) {
+      if (isUUID(engineId) && methods[name]) return engineId;
     }
   }
+}
+function isUUID(value: string): value is UUIDDef {
+  return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 }

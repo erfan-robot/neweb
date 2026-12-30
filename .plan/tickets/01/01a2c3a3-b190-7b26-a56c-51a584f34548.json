@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b190-7b26-a56c-51a584f34548",
+  "number": 18,
+  "title": "Relay a data update from a Deno server worker to a browser worker and the UI",
+  "kind": "task",
+  "description": "One versioned message path across the server worker, loopback transport and browser worker. Out of scope: multiplayer and public networking.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "Required distribution path across a real thread and process boundary",
+  "acceptance": [
+    {
+      "text": "A versioned message travels server worker, loopback transport, browser worker, UI and is observed in a browser test",
+      "met": false
+    },
+    {
+      "text": "A scene assigns one non-UI work step to a worker",
+      "met": false
+    },
+    {
+      "text": "Malformed or unknown-version messages are rejected",
+      "met": false
+    },
+    {
+      "text": "Worker error and termination are reported and listeners cleaned up",
+      "met": false
+    },
+    {
+      "text": "The versioned worker path assigns monotonic sequence or revision identifiers",
+      "met": false
+    },
+    {
+      "text": "duplicate/stale messages cannot overwrite newer accepted UI state. Exercise deliberately reordered and duplicate updates.",
+      "met": false
+    },
+    {
+      "text": "A missing worker response reaches a documented finite timeout (fixture maximum 5 seconds) with visible diagnostic and cleanup",
+      "met": false
+    },
+    {
+      "text": "measure loopback latency over at least 20 real updates, record sample count and p50/p95 in milliseconds, environment and bounds. Do not claim WAN or production performance.",
+      "met": false
+    }
+  ],
+  "files": [
+    "packages/engine/packages/core/thread/thread.manager.ts"
+  ],
+  "size": "m",
+  "createdBy": "planner",
+  "createdAt": "2026-12-29T21:10:14.672Z",
+  "updatedAt": "2026-12-30T01:55:00.354Z"
+}

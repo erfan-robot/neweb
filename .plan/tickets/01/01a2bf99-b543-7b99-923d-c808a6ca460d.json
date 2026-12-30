@@ -5,7 +5,7 @@
   "title": "Recover a schema-driven resource and tool framework",
   "kind": "feature",
   "description": "Owner intent: Godot-inspired editable resources with fixed schemas. Developers can build their own tools, inject typed resources in program code, and let the framework manage distribution and updates. Prefer language-neutral data and a versioned protocol, with TypeScript/Deno as the initial implementation. Recover the minimal runtime first; prove resource behavior before expanding the editor or additional language adapters.",
-  "status": "in_planning",
+  "status": "todo",
   "priority": "high",
   "labels": [],
   "properties": {},
@@ -31,5 +31,5 @@
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:20:51.394Z",
-  "updatedAt": "2026-12-29T02:50:53.289Z"
+  "updatedAt": "2026-12-29T21:10:13.770Z"
 }

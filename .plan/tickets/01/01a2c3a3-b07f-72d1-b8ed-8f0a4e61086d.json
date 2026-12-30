@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b07f-72d1-b8ed-8f0a4e61086d",
+  "number": 16,
+  "title": "Implement Babylon render adapter behind a render port",
+  "kind": "task",
+  "description": "Babylon adapter that projects resource state into a viewport through a render port. Out of scope: gizmo editing and UI panels.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "The viewport must render resource state, not hold its own truth",
+  "acceptance": [
+    {
+      "text": "Creating, updating and removing an entity is reflected in a headless engine test",
+      "met": false
+    },
+    {
+      "text": "Picking returns the stable entity ID",
+      "met": false
+    },
+    {
+      "text": "Disposing the scene releases all meshes and listeners",
+      "met": false
+    },
+    {
+      "text": "A real browser check shows ground and cube",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "planner",
+  "createdAt": "2026-12-29T21:10:14.398Z",
+  "updatedAt": "2026-12-29T21:10:26.579Z"
+}

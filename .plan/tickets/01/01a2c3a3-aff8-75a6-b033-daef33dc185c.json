@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-aff8-75a6-b033-daef33dc185c",
+  "number": 15,
+  "title": "Define versioned scene, transform, material and collider resources with atomic save and load",
+  "kind": "task",
+  "description": "Schemas, validation and storage port for the demo scene, reusing the resource contract from NEWEB-9. Out of scope: asset browser, animation.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "Viewport, inspector, simulation and exporter need one serializable source of truth",
+  "acceptance": [
+    {
+      "text": "Ground and cube round-trip with stable IDs, schema version and equal values",
+      "met": false
+    },
+    {
+      "text": "Unknown schema version, duplicate ID, dangling handle or non-finite number is rejected and the last valid state and file stay unchanged",
+      "met": false
+    },
+    {
+      "text": "Serialized data contains no renderer or physics objects",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "planner",
+  "createdAt": "2026-12-29T21:10:14.264Z",
+  "updatedAt": "2026-12-29T21:10:26.474Z"
+}

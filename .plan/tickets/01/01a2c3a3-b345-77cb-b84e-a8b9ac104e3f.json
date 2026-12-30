@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b345-77cb-b84e-a8b9ac104e3f",
+  "number": 21,
+  "title": "Run the independent v0.1 acceptance gate from a clean checkout",
+  "kind": "task",
+  "description": "Independent verification only. Findings become new tickets for human review, the gates are not edited.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "Release evidence must not depend on the public license decision in NEWEB-7",
+  "acceptance": [
+    {
+      "text": "Every product gate of the Revision 2 brief has a recorded command and observed result",
+      "met": false
+    },
+    {
+      "text": "The active release path passes strict type checking without no-check and its file set is listed",
+      "met": false
+    },
+    {
+      "text": "Dependencies are pinned, security and platform limits documented, no public server is exposed",
+      "met": false
+    },
+    {
+      "text": "One automated actual browser end-to-end scenario on clean checkout: create floor and dynamic cube via Neweb UI, select and edit transform/color/collider, save and reload and verify accepted resource values, Play and observe bounded Havok drop/rest, Stop and verify authoring state unchanged, then export the same accepted scene and run the compiled host without authoring editor or standalone Deno installation. Verify the exported static client displays the same saved scene and executes the same drop within documented tolerance",
+      "met": false
+    },
+    {
+      "text": "retain actual browser/test logs, command, revision and export hash. Missing artifacts or mocked substitutes are explicit failures.",
+      "met": false
+    }
+  ],
+  "size": "m",
+  "createdBy": "planner",
+  "createdAt": "2026-12-29T21:10:15.109Z",
+  "updatedAt": "2026-12-30T01:55:00.469Z"
+}

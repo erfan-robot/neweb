@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c624-d9ec-7b36-bc3e-5691fd898fbd",
+  "ticketId": "01a2c3a3-aefe-7f42-a258-0e9c6ab20b5b",
+  "body": "Actual Deno resolution graph for the core, API and definition roots verifies no forbidden/unresolved dependencies and reports the existing exact type-only compatibility exception. Negative synthetic runtime-to-adapter/DOM import and direction cycles are rejected (2 tests). Frozen core exact closure 104 and 0 diagnostics, 37 named runtime cases, native release and metadata entrypoints green. Browser runtime fixture prepared, browser not executed; final independent review and optional legacy workspace acceptance remain open.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T08:50:33.580Z"
+}

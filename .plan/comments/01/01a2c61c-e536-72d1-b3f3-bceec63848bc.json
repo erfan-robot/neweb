@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c61c-e536-72d1-b3f3-bceec63848bc",
+  "ticketId": "01a2bf9e-f088-79b3-957e-bb4c5d3bb61f",
+  "body": "Actual schema-configured two-consumer scene: baseline invalid update mutates state; now rejected before mutation/notification. Valid update persisted and seen once by both. Typed stable scope/name handle across two engine instances, clone-on-read, ordered accepted revisions, explicit disposed/shutdown failure tested. Bounded finite JSON metadata validation, no generic JSON Schema/code generator/distributed resource claim. 35 combined named tests green and frozen 104-module core strict zero. NEWEB-9 remains todo for independent scope review and versioned transport evidence.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T08:41:52.182Z"
+}

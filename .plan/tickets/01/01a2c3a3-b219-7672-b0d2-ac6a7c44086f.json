@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b219-7672-b0d2-ac6a7c44086f",
+  "number": 19,
+  "title": "Expose a typed tool extension interface with one sample inspector tool",
+  "kind": "task",
+  "description": "Registration contract plus one sample inspector tool. Out of scope: plugin discovery or marketplace.",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "New tool types must not require editing the runtime core",
+  "acceptance": [
+    {
+      "text": "A sample resource tool is registered through the documented interface with no change in core files",
+      "met": false
+    },
+    {
+      "text": "Duplicate or incompatible registration fails explicitly",
+      "met": false
+    },
+    {
+      "text": "Tool edits go through validated resource updates",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "planner",
+  "createdAt": "2026-12-29T21:10:14.809Z",
+  "updatedAt": "2026-12-29T21:10:26.896Z"
+}

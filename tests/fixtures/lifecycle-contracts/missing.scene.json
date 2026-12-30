@@ -1,0 +1,1 @@
+{"version":"1.0.0","type":"parent","name":"missing-component","paths":[{"name":"lifecyclecheck","href":"lifecycle.component.ts"}],"entities":[{"components":[{"component":"lifecyclecheck::default"},{"component":"missing::default"}]}]}

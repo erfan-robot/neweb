@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b43c-78db-89c0-21f8ea461f26",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "NEWEB-12 already delivered a runtime start and tests. First verify existing evidence, then implement only the gap. Dated baseline: smoke green with --no-check, 402 strict diagnostics in the original runtime.",
+  "author": "planner",
+  "createdAt": "2026-12-29T21:10:15.356Z"
+}

@@ -22,10 +22,14 @@
     {
       "text": "Invalid scene or component paths fail explicitly without partial resource leakage",
       "met": false
+    },
+    {
+      "text": "Stopping a scene disposes bindings, listeners and workers, and a second start behaves like the first",
+      "met": false
     }
   ],
   "createdBy": "Dot",
   "createdAt": "2026-12-29T02:20:51.646Z",
-  "updatedAt": "2026-12-29T02:22:17.299Z",
+  "updatedAt": "2026-12-29T21:10:15.460Z",
   "why": "Reliable composition requires independent instances and predictable scoped state."
 }

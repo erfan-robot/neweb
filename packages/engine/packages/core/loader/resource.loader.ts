@@ -34,8 +34,10 @@ export class ResourceLoader implements NewebObject {
 
   loadResourceFromComponentApi(componentConnection: NewebComponentConnection): void {
     if (this.componentConnections.has(componentConnection)) return;
+    const resources = componentConnection.resources;
+    if (!resources) return;
     this.componentConnections.add(componentConnection);
-    this.resourceFactory.registerResource(componentConnection.resources);
+    this.resourceFactory.registerResource(resources);
   }
 
   async loadResourceFromUrl(
@@ -49,7 +51,7 @@ export class ResourceLoader implements NewebObject {
           return;
         }
         if (changedUrl !== url.href) {
-          url = new URL(url.href + changedUrl);
+          url = new URL(changedUrl, url);
         }
       }
       let resourceApi: ResourceApi | undefined = this.resourceApiMap.get(

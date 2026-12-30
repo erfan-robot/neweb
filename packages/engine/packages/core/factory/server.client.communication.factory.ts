@@ -23,7 +23,7 @@ export class NewebServerClientCommunicationFactory implements NewebObject {
   
   public readonly id: number = 0;
 
-  private serverClientCommunication: NewebServerClientCommunication;
+  private serverClientCommunication?: NewebServerClientCommunication;
   private contextManager: NewebContextManager;
   private rpcFactory: NewebRpcFactory;
   private websocketFactory: NewebWebsocketFactory;
@@ -57,7 +57,6 @@ export class NewebServerClientCommunicationFactory implements NewebObject {
     websocketConnection.communication = this.serverClientCommunication;
     communication.addWebSocket = websocketConnection.addWebSocket.bind(websocketConnection);
     communication.httpEmitter = httpConnection.requestHandler.bind(httpConnection);
-    this.serverClientCommunication.emit = communication.emit.bind(communication);
     return this.serverClientCommunication;
   }
 

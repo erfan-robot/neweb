@@ -14,7 +14,7 @@ export class NewebHttpFactory implements NewebObject {
 
   public readonly id: number = 0;
 
-  public componentFactory: NewebComponentFactory;
+  public componentFactory?: NewebComponentFactory;
   private contextManager: NewebContextManager;
   private rpcFactory: NewebRpcFactory;
   private openApi: NewebHttpConnection | undefined;
@@ -27,7 +27,6 @@ export class NewebHttpFactory implements NewebObject {
 
   build() {
     if (this.openApi) return this.openApi;
-    if (this.contextManager.isHost) return;
     this.openApi = new NewebHttpConnection(
       this.contextManager.createId(this),
       this.contextManager,

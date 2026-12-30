@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-af80-73dc-bb38-266dc7d5a368",
+  "number": 14,
+  "title": "Pin Babylon.js and Havok web runtime and record loading rules",
+  "kind": "task",
+  "description": "Choose exact versions and prove local loading. Decide here how pinned npm packages coexist with the --no-npm maintenance tasks (open until probed). Out of scope: rendering features.",
+  "status": "todo",
+  "priority": "high",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "why": "No Babylon or Havok source import exists in packages at the base commit, and maintenance tasks use --no-npm",
+  "acceptance": [
+    {
+      "text": "Exact versions and lock entries are recorded and licenses reviewed",
+      "met": false
+    },
+    {
+      "text": "A minimal headless probe loads the Havok WASM from a local file without any CDN request",
+      "met": false
+    },
+    {
+      "text": "The probe fails with a clear diagnostic when the WASM asset is missing",
+      "met": false
+    }
+  ],
+  "size": "s",
+  "createdBy": "planner",
+  "createdAt": "2026-12-29T21:10:14.144Z",
+  "updatedAt": "2026-12-29T21:10:26.358Z"
+}

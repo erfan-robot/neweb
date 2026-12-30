@@ -53,18 +53,29 @@ component is thread-safe or automatically move incompatible APIs.
 
 ## What was verified
 
-On 29 December 2026, the restored runtime's three existing Deno tests passed.
-A separate local-only probe added a named worker to a minimal scene and
-observed a real `DedicatedWorkerGlobalScope` running a Neweb component with
-the configured input value (not its default). However, the subsequent
-`loadSceneFromUrl` completion message was not routed back to the main
-runtime; the probe required a timeout to stop. Worker lifecycle/completion
-routing therefore needs further work. The probe did not require a server
-or a paid service.
+In the current framework candidate, native Deno configured child Workers
+complete startup, run in distinct execution contexts, and return correlated
+RPC results to the root. A second test starts a Deno server Worker and a Deno
+client Worker in independent engines, connects their root runtimes using
+loopback HTTP and receives a structured payload from the server Worker in the
+client Worker. Both root pending result maps are empty at the end. Separate
+real loopback HTTP and WebSocket tests check guarded client-initiated RPC,
+invalid/missing methods and result correlation. No public networking is used.
 
-The original HTTP/WebSocket and local worker routing code exists, but
-successful end-to-end data delivery between a Deno worker and a browser
-worker, automatic resource distribution/updates, cross-worker error
-propagation and clean worker shutdown are not established by this test.
-Treat this as a promising experimental concurrency model rather than a
-production-ready distributed runtime.
+The runtime has a configurable `requestTimeoutMs` scene setting (default
+15,000 ms; valid 10–120,000 ms). Requests that do not settle time out and
+release their result slots. Shutdown settles outstanding requests; wrong
+result actions and late results do not overwrite a completed request. Forwarded
+Worker requests have an independent root correlation rather than reusing the
+child's ID in the root result map.
+
+The actual **browser Worker – UI** leg still requires independent real browser
+execution. A browser-compatible fixture was transpiled with the existing
+lock-pinned TypeScript compiler and a private loopback bridge was verified,
+but Safari automation was unavailable. The Deno Worker proof is not a browser
+compatibility claim. Other remaining areas include automatic versioned
+resource distribution, arbitrary host-to-client RPC, native worker-side UI
+boundaries and public-authenticated transport. Engine-ID allowlists are
+*not* authentication; do not expose this experimental service publicly.
+
+See [framework verification and scope](FRAMEWORK-V0.1.md) for executable checks.

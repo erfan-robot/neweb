@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c605-278d-72a5-9920-bb0c6b418309",
+  "ticketId": "01a2bf99-b5f4-7a24-ba7f-a2bbada5e038",
+  "body": "Cross-worker HTTP proof: frozen actual Deno server Worker + distinct Deno client Worker scenario failed before then passed. Server worker method metadata publishes to main, client host handshake and worker receives routes, actual structured payload 42 traverses two Worker isolates and guarded loopback HTTP; distinct worker identities and both main pending maps clean. Core strict remains 0 with same 104 closure; combined 29 named cases green, no fixture diagnostics. This is Deno Worker-to-Worker, not browser Worker. All 102 engine TS roots previously verified; legacy workspace attempt blocked by uncached external deps. No public network.",
+  "author": "Local pilot",
+  "createdAt": "2026-12-30T08:15:56.301Z"
+}

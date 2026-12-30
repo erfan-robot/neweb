@@ -74,11 +74,6 @@ export class NewebEntityDef implements NewebObject {
         this.eventMap.set(name, event);
       }
     }
-    if (entityDef.connections) {
-      this.connectionMap = new Map<string, EntityConnectionDef>(
-        Object.entries(entityDef.connections),
-      );
-    }
   }
 
   inputByName(name: string) {

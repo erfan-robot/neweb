@@ -23,8 +23,8 @@ export class NewebFactory implements NewebObject {
 
   private logger: Logger = undefined as unknown as Logger;
 
-  private listener: EventListener = (event: ThreadEvent) => {
-    this.onMessage(event);
+  private listener = (event: ThreadEvent) => {
+    void this.onMessage(event);
   };
 
   constructor() {
@@ -43,14 +43,14 @@ export class NewebFactory implements NewebObject {
     this.isStopped = true;
     (globalThis.self as unknown as Worker)?.removeEventListener(
       "message",
-      this.listener as (event: ThreadEvent) => void,
+      this.listener,
     );
   }
 
   private init() {
     (globalThis.self as unknown as Worker)?.addEventListener(
       "message",
-      this.listener as (event: ThreadEvent) => void,
+      this.listener,
     );
   }
 
@@ -93,6 +93,7 @@ export class NewebFactory implements NewebObject {
       const Neweb = newebModule.Neweb;
       const neweb: Neweb = new Neweb({
         threadName: payload.threadName,
+        sceneConfig: payload.config,
         worker: {
           threadId: payload.threadId,
           remote: payload.remote,
@@ -100,7 +101,7 @@ export class NewebFactory implements NewebObject {
           clientId: payload.newebId
         },
       });
-      if (message.sync) {
+      if (message.sync !== undefined) {
         const newebBuildResul: NewebMessage<"result"> = {
           from: payload.threadId,
           to: message.from,
@@ -116,6 +117,7 @@ export class NewebFactory implements NewebObject {
       this.logger.debug("starting neweb from worker", neweb);
     } catch (error) {
       this.logger.error("could not bootstrap neweb", error);
+      if (message.sync !== undefined) this.dispatchMessage({from:message.command.threadId,to:message.from,sync:message.sync,command:{action:"result",resultAction:"createNeweb",data:undefined,errors:[String(error)]}});
     }
   }
 }

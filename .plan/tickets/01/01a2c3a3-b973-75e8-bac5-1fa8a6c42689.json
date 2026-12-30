@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b973-75e8-bac5-1fa8a6c42689",
+  "number": 24,
+  "title": "Windows x86_64",
+  "kind": "option",
+  "description": "",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2c3a3-b968-73ba-91a4-69ce3d99850f",
+  "option": {
+    "pros": [],
+    "cons": [],
+    "scores": {}
+  },
+  "createdAt": "2026-12-29T21:10:16.691Z",
+  "updatedAt": "2026-12-29T21:10:16.691Z"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-ae88-7d66-b162-fb42d9b0a12d",
+  "ticketId": "01a2bf99-b543-7b99-923d-c808a6ca460d",
+  "body": "v0.1 Revision 2 brief (2026-12-29) supplies the concrete use case the earlier parking note asked for: a Babylon.js/Havok 3D workbench. Moved to todo because children of an in_planning parent never appear in plan next. Product gates come from the brief, not from the ticket count. Godot feature parity, networking, extra render backends stay out of scope.",
+  "author": "planner",
+  "createdAt": "2026-12-29T21:10:13.896Z"
+}

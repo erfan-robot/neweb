@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "01a2c3a3-b96d-7ca2-a8fe-22eedc2ac17c",
+  "number": 23,
+  "title": "Linux x86_64",
+  "kind": "option",
+  "description": "",
+  "status": "todo",
+  "priority": "normal",
+  "labels": [],
+  "properties": {},
+  "parentId": "01a2c3a3-b968-73ba-91a4-69ce3d99850f",
+  "option": {
+    "pros": [],
+    "cons": [],
+    "scores": {}
+  },
+  "createdAt": "2026-12-29T21:10:16.685Z",
+  "updatedAt": "2026-12-29T21:10:16.685Z"
+}
